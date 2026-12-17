@@ -797,11 +797,11 @@ function App() {
         : 'YouTube thumbnails and music covers on order — clickable previews by Vetor Studio.';
     } else if (activeSection === 'fonts') {
       title = language === 'ru'
-        ? `Авторские шрифты Vetor — скачать кириллические шрифты${suffix}`
-        : `Vetor typefaces — download Cyrillic fonts${suffix}`;
+        ? `Авторские шрифты Vetor — купить кириллические шрифты${suffix}`
+        : `Vetor typefaces — buy Cyrillic fonts${suffix}`;
       description = language === 'ru'
-        ? 'Авторские шрифты Vetor с поддержкой кириллицы — для заголовков, обложек и брендинга. Скачать в Telegram-боте. Нужен свой шрифт — разработаем на заказ.'
-        : 'Vetor original Cyrillic typefaces for headlines, covers, and branding. Download via the Telegram bot. Need a custom font — we develop on order.';
+        ? 'Авторские шрифты Vetor с поддержкой кириллицы — для заголовков, обложек и брендинга. Архив со шрифтами и персональной лицензией — 850 ₽, оплата на сайте через ЮKassa.'
+        : 'Vetor original Cyrillic typefaces for headlines, covers, and branding. Archive with fonts and a personal license — 850 ₽, pay online via YooKassa.';
     } else if (activeSection === 'about') {
       title = language === 'ru'
         ? `О студии — дизайнер Кирилл Шелудько, Краснодар${suffix}`
@@ -1360,7 +1360,7 @@ function App() {
   // --- Fonts ---
   function openFontEditor(font) {
     const isNew = !font;
-    const value = font || { id: `font-${Date.now()}`, name: '', ruStyle: '', ruDescription: '', specimen: '', botUrl: 'https://t.me/VetorPluginBOT', accentColor: '#f5c84c' };
+    const value = font || { id: `font-${Date.now()}`, name: '', ruStyle: '', ruDescription: '', specimen: '', accentColor: '#f5c84c' };
     setFormEditorTarget({
       title: isNew ? 'Новый шрифт' : `Шрифт: ${value.name || value.id}`,
       value,
@@ -1369,7 +1369,6 @@ function App() {
         { key: 'ruStyle', label: 'Стиль (тег)', type: 'text' },
         { key: 'ruDescription', label: 'Описание', type: 'textarea' },
         { key: 'specimen', label: 'Образец (картинка)', type: 'text', hint: 'путь в /public, напр. /fonts/lifecopy.png' },
-        { key: 'botUrl', label: 'Ссылка на бота', type: 'text' },
         { key: 'accentColor', label: 'Акцент', type: 'color' },
       ],
       onSave: (next) => {

@@ -219,8 +219,8 @@ const SECTION_META = {
       heading: 'Превью для YouTube и обложки на заказ',
     },
     '/fonts': {
-      title: 'Авторские шрифты Vetor — скачать кириллические шрифты | Vetor Studio',
-      description: 'Авторские шрифты Vetor с поддержкой кириллицы: акцидентные и текстовые гарнитуры для заголовков, обложек и брендинга. Скачать в Telegram-боте. Нужен свой шрифт — разработаем на заказ.',
+      title: 'Авторские шрифты Vetor — купить кириллические шрифты | Vetor Studio',
+      description: 'Авторские шрифты Vetor с поддержкой кириллицы: акцидентные и текстовые гарнитуры для заголовков, обложек и брендинга. Архив со шрифтами и персональной лицензией — 850 ₽, оплата на сайте через ЮKassa.',
       keywords: 'авторские шрифты, скачать шрифт, кириллический шрифт, шрифт с кириллицей, шрифт для заголовков, разработка шрифта на заказ',
       image: '/og/fonts.png',
       service: 'Авторские шрифты и разработка шрифта на заказ',
@@ -279,9 +279,9 @@ const SECTION_META = {
       heading: 'Custom YouTube thumbnails and covers',
     },
     '/fonts': {
-      title: 'Vetor original fonts — Cyrillic typefaces to download | Vetor Studio',
-      description: 'Original Vetor typefaces with Cyrillic support: display and text fonts for headlines, covers, and branding. Download via Telegram bot. Need a bespoke typeface — we design one to order.',
-      keywords: 'original fonts, download font, cyrillic font, display font, headline font, custom font design',
+      title: 'Vetor original fonts — buy Cyrillic typefaces | Vetor Studio',
+      description: 'Original Vetor typefaces with Cyrillic support: display and text fonts for headlines, covers, and branding. The archive with fonts and a personal license — 850 ₽, pay online via YooKassa.',
+      keywords: 'original fonts, buy font, cyrillic font, display font, headline font, custom font design',
       image: '/og/fonts.png',
       service: 'Original fonts and custom typeface design',
       heading: 'Vetor original fonts',

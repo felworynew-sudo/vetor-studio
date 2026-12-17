@@ -79,4 +79,45 @@ const payload = {
 
 await mkdir(outputDir, { recursive: true });
 await writeFile(outputPath, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+
+const llmsLines = [
+  '# Vetor Studio — инструменты для дизайнеров',
+  '',
+  '> Бесплатные онлайн-инструменты для дизайнеров: изображения, цвет, SVG и вектор, генераторы, AI, аудио, утилиты. Всё считается прямо в браузере пользователя, файлы не загружаются на сервер.',
+  '',
+  '## Для разработчиков и AI-агентов',
+  '',
+  `- Машиночитаемый каталог (JSON, без авторизации, CORS открыт): ${SITE}/tools/api.json`,
+  `- Страница инструментов: ${SITE}/tools`,
+  `- Английская версия страницы: ${SITE}/en/tools`,
+  `- Страницы инструментов: ${SITE}/tools/<slug> (английская версия: ${SITE}/en/tools/<slug>)`,
+  '- Каталог генерируется при каждой сборке сайта из того же источника, что и страница /tools, поэтому статусы и список инструментов всегда актуальны.',
+  '- Поля инструмента в api.json: slug, title, titleEn, description, descriptionEn, category, categoryTitle, status (ready/soon), url, urlEn, iconUrl, howto (ru/en), faqs (ru/en).',
+  '- Инструменты выполняются в браузере. Агент открывает url инструмента в браузере или встроенном webview и взаимодействует со страницей как пользователь.',
+  '',
+  '## Как получить каталог',
+  '',
+  '```js',
+  `const res = await fetch("${SITE}/tools/api.json");`,
+  'const { tools, categories, total, ready, generatedAt } = await res.json();',
+  'const tool = tools.find((item) => item.slug === "background-remover");',
+  '// tool.title, tool.description, tool.url, tool.howto, tool.faqs',
+  '```',
+  '',
+  '## Категории',
+  '',
+  ...payload.categories.map((category) => `- ${category.id} — ${category.title} / ${category.titleEn} (${category.count})`),
+  '',
+  '## Инструменты',
+  '',
+  ...tools.map((tool) => `- [${tool.title}](${tool.url}): ${tool.description}${tool.status === 'ready' ? '' : ' (скоро)'}`),
+  '',
+  `Всего инструментов: ${payload.total} (готово: ${payload.ready}, скоро: ${payload.soon}).`,
+  '',
+];
+
+const llmsPath = path.join(projectRoot, 'public', 'llms.txt');
+await writeFile(llmsPath, `${llmsLines.join('\n')}`, 'utf8');
+
 console.log(`built ${path.relative(projectRoot, outputPath)}: ${payload.total} tools (${payload.ready} ready, ${payload.soon} soon)`);
+console.log(`built ${path.relative(projectRoot, llmsPath)}`);

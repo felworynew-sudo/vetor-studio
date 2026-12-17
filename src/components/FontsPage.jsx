@@ -1,28 +1,28 @@
 import ImageWithFallback from './ImageWithFallback';
 import DevEditButton from './DevEditButton';
+import FontCheckout from './FontCheckout';
 import { withBase } from '../utils/format';
 
 const PLACEHOLDER = '/gallery/gallery-placeholder.svg';
-const DEFAULT_BOT = 'https://t.me/VetorPluginBOT';
 
 const fontsText = {
   ru: {
     eyebrow: 'Шрифты',
     title: 'Авторские шрифты Vetor',
-    lead: 'Скачивание — через Telegram-бот VetorGet (@VetorPluginBOT). Нажми на кнопку под нужным шрифтом.',
-    download: 'Скачать в боте',
-    botNote: 'Все шрифты доступны через бота @VetorPluginBOT',
+    lead: 'Авторские гарнитуры с поддержкой кириллицы для заголовков, обложек и брендинга. Купите архив со шрифтами и персональной лицензией прямо на сайте — 850 ₽, оплата через ЮKassa.',
+    buy: 'Купить архив',
     createItem: 'Добавить шрифт',
     empty: 'Шрифты пока не добавлены',
+    note: 'В архив входят все шрифты коллекции: TTF и WOFF2, инструкция и лицензия с уникальным номером. После оплаты архив доступен для скачивания сразу на этой странице.',
   },
   en: {
     eyebrow: 'Fonts',
     title: 'Vetor custom fonts',
-    lead: 'Download via the Telegram bot VetorGet (@VetorPluginBOT). Tap the button under a font.',
-    download: 'Download in bot',
-    botNote: 'All fonts are available via the @VetorPluginBOT bot',
+    lead: 'Original Cyrillic typefaces for headlines, covers, and branding. Buy the archive with all fonts and a personal license right on this site — 850 ₽ via YooKassa.',
+    buy: 'Buy archive',
     createItem: 'Add font',
     empty: 'No fonts yet',
+    note: 'The archive includes every font in the collection: TTF and WOFF2, a readme and a numbered license. After payment the archive can be downloaded right on this page.',
   },
 };
 
@@ -46,6 +46,11 @@ function FontsPage({
   const styleKey = language === 'ru' ? 'ruStyle' : 'enStyle';
   const descriptionKey = language === 'ru' ? 'ruDescription' : 'enDescription';
 
+  const scrollToBuy = (event) => {
+    event.preventDefault();
+    document.getElementById('font-buy')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <section className="section-page fonts-page">
       <div className="section-page-head surface-panel">
@@ -66,7 +71,6 @@ function FontsPage({
         <div className="fonts-grid">
           {fonts.map((font) => {
             const style = font.accentColor ? { '--font-accent': font.accentColor } : undefined;
-            const botUrl = font.botUrl || DEFAULT_BOT;
 
             return (
               <article key={font.id || font.name} className="font-card surface-panel" style={style}>
@@ -98,11 +102,13 @@ function FontsPage({
                     {font[styleKey] ? <span className="font-card-style">{font[styleKey]}</span> : null}
                   </div>
                   {font[descriptionKey] ? <p>{font[descriptionKey]}</p> : null}
-                  <a className="cta-button primary font-card-download" href={botUrl} target="_blank" rel="noopener noreferrer">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.248-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.833.941z" />
+                  <a className="cta-button primary font-card-download" href="#font-buy" onClick={scrollToBuy}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                      <path d="M3 6h18" />
+                      <path d="M16 10a4 4 0 0 1-8 0" />
                     </svg>
-                    {ui.download}
+                    {ui.buy}
                   </a>
                 </div>
               </article>
@@ -115,7 +121,9 @@ function FontsPage({
         </div>
       )}
 
-      <p className="fonts-bot-note">{ui.botNote}</p>
+      <FontCheckout language={language} />
+
+      <p className="fonts-shop-note">{ui.note}</p>
     </section>
   );
 }

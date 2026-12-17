@@ -1,9 +1,7 @@
 @font-face {
   font-family: 'Vetor';
-  src:
-    url('/fonts/Vetor-Regular.woff2') format('woff2'),
-    url('/fonts/Vetor-Regular.woff') format('woff');
-  font-weight: 400 800;
+  src: url('/fonts/Vetor-Variable.woff2') format('woff2');
+  font-weight: 300 900;
   font-style: normal;
   font-display: swap;
 }
@@ -5911,10 +5909,261 @@ select {
   align-self: flex-start;
   margin-top: 4px;
 }
-.fonts-bot-note {
+.fonts-shop-note {
   text-align: center;
   color: var(--text-soft);
   font-size: 14px;
+}
+
+/* Font shop: purchase card + order status */
+.font-shop {
+  display: grid;
+  gap: 20px;
+  margin-top: 28px;
+}
+.font-shop [id] {
+  scroll-margin-top: calc(var(--header-height) + 20px);
+}
+.font-buy {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: clamp(22px, 4vw, 36px);
+  border-radius: var(--radius-card);
+}
+.font-buy-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.font-buy-head > div:first-child {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+.font-buy-head .eyebrow {
+  margin: 0 0 10px;
+}
+.font-buy-head h2 {
+  margin: 0 0 12px;
+  font-size: clamp(26px, 3.4vw, 38px);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.font-buy-head p:not(.eyebrow) {
+  margin: 0;
+  max-width: 620px;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.font-buy-price {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: clamp(44px, 6vw, 68px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  color: var(--text);
+  white-space: nowrap;
+}
+.font-buy-price span {
+  font-size: 0.5em;
+  color: var(--accent);
+}
+.font-buy-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+.font-buy-list li {
+  position: relative;
+  padding: 12px 14px 12px 38px;
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text-muted);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.font-buy-list li::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 17px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-14);
+}
+.font-buy-list strong {
+  color: var(--text);
+  font-weight: 700;
+}
+.font-buy-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.font-buy-field {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.font-buy-field span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.font-buy-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1px solid var(--stroke-strong);
+  background: rgba(0, 0, 0, 0.32);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.font-buy-field input::placeholder {
+  color: var(--text-soft);
+}
+.font-buy-field input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-18);
+}
+.font-buy-field input:disabled {
+  opacity: 0.65;
+}
+.font-buy-submit {
+  flex: none;
+  white-space: nowrap;
+}
+.font-buy-error {
+  margin: -6px 0 0;
+  color: #ff8f94;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.font-buy-notes {
+  display: grid;
+  gap: 6px;
+  padding-top: 16px;
+  border-top: 1px solid var(--stroke);
+}
+.font-buy-notes p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.font-buy-notes a {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.font-buy-notes a:hover {
+  color: var(--text);
+}
+.font-order {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: clamp(22px, 4vw, 32px);
+  border-radius: var(--radius-card);
+  border-color: var(--stroke-strong);
+}
+.font-order h2 {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 30px);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.font-order p {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--text-muted);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.font-order-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+}
+.font-order-badge.is-paid {
+  background: rgba(62, 201, 138, 0.16);
+  border: 1px solid rgba(62, 201, 138, 0.45);
+  color: #7ce0a8;
+}
+.font-order-badge.is-failed {
+  background: var(--accent-14);
+  border: 1px solid var(--accent-32);
+  color: var(--accent);
+}
+.font-order-spinner {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid var(--stroke-strong);
+  border-top-color: var(--accent);
+  animation: font-order-spin 0.85s linear infinite;
+}
+@keyframes font-order-spin {
+  to { transform: rotate(360deg); }
+}
+.font-order-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-top: 6px;
+}
+.font-order-download {
+  text-decoration: none;
+}
+.font-order-meta {
+  color: var(--text-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+@media (max-width: 720px) {
+  .font-buy-head {
+    gap: 16px;
+  }
+  .font-buy-price {
+    font-size: 48px;
+  }
+  .font-buy-form {
+    align-items: stretch;
+  }
+  .font-buy-submit {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .font-order-spinner {
+    animation: none;
+  }
 }
 
 @media (max-width: 720px) {

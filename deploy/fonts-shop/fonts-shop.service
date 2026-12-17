@@ -1,0 +1,20 @@
+[Unit]
+Description=Vetor fonts shop endpoint (YooKassa)
+After=network.target
+
+[Service]
+Type=simple
+User=fontshop
+Group=fontshop
+ExecStart=/usr/bin/python3 /opt/fonts-shop/server.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/fonts-shop/data
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

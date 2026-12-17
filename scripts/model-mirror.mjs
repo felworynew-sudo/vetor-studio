@@ -13,8 +13,9 @@
 import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const MODELS_DIR = join(ROOT, 'public/models');
 const REMOTE_FILE = join(ROOT, 'scripts/model-mirror.remote.json');
 const OUT_SRC = join(ROOT, 'src/data/model-mirror.json');

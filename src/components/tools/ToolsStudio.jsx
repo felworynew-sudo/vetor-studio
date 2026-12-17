@@ -8,6 +8,7 @@ import {
 import { buildToolPath } from '../../utils/routing';
 import { toolHowto, toolFaqs } from '../../utils/toolSeo';
 import TipJar from './TipJar';
+import { ToolsApiDocs } from './ToolsApiDocs';
 import '../../styles/tools.css';
 
 // РАБОЧЕЕ НАЗВАНИЕ саб-бренда студии инструментов. Меняется в одном месте.
@@ -39,6 +40,8 @@ const UI = {
     vravioBtn: 'Открыть редактор',
     offlineTitle: 'Работает без интернета',
     offlineText: 'Все инструменты считаются прямо в вашем браузере — файлы никуда не уходят. После первой загрузки страницы обычные инструменты работают офлайн. AI-инструменты один раз скачивают модель (она кешируется браузером), а дальше тоже работают без сети. Чтобы гарантированно иметь всё офлайн: откройте нужные инструменты один раз при интернете — браузер сохранит их в кеш.',
+    apiJump: 'Для разработчиков · API для агентов ↓',
+    apiAside: 'API для агентов',
   },
   en: {
     heroTitle: 'Tools for designers',
@@ -64,6 +67,8 @@ const UI = {
     vravioBtn: 'Open the editor',
     offlineTitle: 'Works offline',
     offlineText: 'Every tool runs right in your browser — files never leave your device. After the page loads once, regular tools work offline. AI tools download a model once (cached by the browser) and then work without a network too. To be sure everything is available offline: open the tools you need once while online — the browser will cache them.',
+    apiJump: 'For developers · Agent API ↓',
+    apiAside: 'Agent API',
   },
 };
 
@@ -209,7 +214,11 @@ function ToolsStudio({
             {sidebarOpen ? '⟨' : '☰'}
           </button>
           <a href="/tools" className="tools-brand" onClick={go('/tools')} aria-label={STUDIO_NAME[lang]}>
-            <img src="/tools/verstak-logo-px.png" alt={STUDIO_NAME[lang]} className="tools-brand-logo" />
+            <svg className="tools-brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+              <path d="M2 30.976744V15.023256A14 14 0 0 1 30 15.023256V30.976744L23.162791 26.418605L16 30.976744L8.837209 26.418605Z" />
+              <path className="tools-brand-eyes" d="M7.534884 13.72093H13.069767V19.255814H7.534884Z M18.930233 13.72093H24.465116V19.255814H18.930233Z" />
+            </svg>
+            <span className="tools-brand-word">верстак</span>
           </a>
         </div>
 
@@ -302,6 +311,14 @@ function ToolsStudio({
               </div>
             );
           })}
+          <a
+            className="tools-side-api"
+            href="/tools/api.json"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span className="tools-side-api-mark" aria-hidden="true">{'{ }'}</span> {ui.apiAside} ↗
+          </a>
         </aside>
 
         {/* Основная область */}
@@ -322,6 +339,16 @@ function ToolsStudio({
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                   />
+                  <a
+                    className="tools-api-jump"
+                    href="#api"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      document.getElementById('api')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }}
+                  >
+                    {ui.apiJump}
+                  </a>
                 </div>
               </section>
 
@@ -369,6 +396,8 @@ function ToolsStudio({
               <section className="tools-offline">
                 <strong>🔌 {ui.offlineTitle}.</strong> {ui.offlineText}
               </section>
+
+              <ToolsApiDocs lang={lang} />
             </>
           )}
         </main>
