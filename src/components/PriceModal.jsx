@@ -1,3 +1,4 @@
+import QuotePrice from './QuotePrice';
 import { useEffect, useRef } from 'react';
 import DevEditButton from './DevEditButton';
 import { useModalAccessibility } from '../hooks/useModalAccessibility';
@@ -38,7 +39,7 @@ function getCardStyle(item = {}) {
   return style;
 }
 
-function PriceModal({ isOpen, language, pricing, studioEnabled = false, onEditPricing, onClose }) {
+function PriceModal({ telegram, categories, isOpen, language, pricing, studioEnabled = false, onEditPricing, onClose }) {
   const modalRef = useRef(null);
   useModalAccessibility({ isOpen, modalRef, onClose });
 
@@ -147,7 +148,7 @@ function PriceModal({ isOpen, language, pricing, studioEnabled = false, onEditPr
                 <article key={segment[nameKey]} className="price-card price-motion-card" style={getCardStyle(segment)}>
                   <h4>{segment[nameKey]}</h4>
                   <p>{segment[descriptionKey]}</p>
-                  <strong>{segment.price}</strong>
+                  <QuotePrice telegram={telegram} language={language} name={segment[nameKey]} price={segment.price} />
                 </article>
               ))}
             </div>
@@ -162,7 +163,7 @@ function PriceModal({ isOpen, language, pricing, studioEnabled = false, onEditPr
                     <span>{service[nameKey]}</span>
                     {service[descriptionKey] ? <p>{service[descriptionKey]}</p> : null}
                   </div>
-                  <strong>{service.price}</strong>
+                  <QuotePrice telegram={telegram} language={language} name={service[nameKey]} price={categories?.find(item => item.id === service.category)?.detail?.rows?.[0]?.price || service.price} />
                 </div>
               ))}
             </div>
@@ -175,7 +176,7 @@ function PriceModal({ isOpen, language, pricing, studioEnabled = false, onEditPr
                 <article key={pack.theme} className={`channel-package-card price-motion-card ${pack.theme}`} style={getCardStyle(pack)}>
                   <div>
                     <h4>{pack[nameKey]}</h4>
-                    <strong>{pack.price}</strong>
+                    <QuotePrice telegram={telegram} language={language} name={pack[nameKey]} price={pack.price} />
                   </div>
                   <ul>
                     {pack[packageItemsKey].map((item) => (

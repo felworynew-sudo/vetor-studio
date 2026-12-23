@@ -91,8 +91,12 @@
       })();
     </script>
 
+    <!-- Personal order links must not enter analytics. -->
+    <meta name="referrer" content="strict-origin" />
     <!-- Yandex.Metrika counter -->
     <script type="text/javascript">
+      (function () {
+      if (/[?&](order|paid|tip)=/.test(location.search)) return;
       (function (m, e, t, r, i, k, a) {
         m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
         m[i].l = 1 * new Date();
@@ -107,14 +111,15 @@
       })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=108660099', 'ym');
       ym(108660099, 'init', {
         ssr: true,
-        webvisor: true,
+        webvisor: !/\/(fonts|tools)(\/|$)/.test(location.pathname),
         clickmap: true,
         ecommerce: 'dataLayer',
-        referrer: document.referrer,
+        referrer: document.referrer.split(/[?#]/)[0],
         url: location.href,
         accurateTrackBounce: true,
         trackLinks: true
       });
+      })();
     </script>
     <!-- /Yandex.Metrika counter -->
 
@@ -127,9 +132,6 @@
     <script type="module" src="/src/main.jsx"></script>
   </head>
   <body>
-    <noscript>
-      <div><img src="https://mc.yandex.ru/watch/108660099" style="position: absolute; left: -9999px" alt="" /></div>
-    </noscript>
     <div id="root">
       <div id="app-fallback" style="padding:24px;color:#e8e8f5;background:#0d0d11;font-family:Inter,Arial,sans-serif;line-height:1.5">
         <h1 style="margin:0 0 12px;font-size:22px">Vetor Studio</h1>

@@ -1,290 +1,232 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-const API_BASE = 'https://api.vetor-studio.ru/fonts';
-const FALLBACK_PRICE = '850.00';
+import { track } from '../utils/track';
 
-const TEXT = {
-  ru: {
-    buyEyebrow: 'Покупка на сайте',
-    buyTitle: 'Купить архив шрифтов',
-    buyLead: (price) => `Все шрифты коллекции в одном архиве: TTF и WOFF2, персональная лицензия с номером. Стоимость — ${price} ₽, оплата через ЮKassa.`,
-    included: 'В архиве',
-    emailLabel: 'Email для чека и лицензии',
-    emailPlaceholder: 'you@example.com',
-    pay: (price) => `Оплатить ${price} ₽`,
-    paying: 'Создаём платёж…',
-    secure: 'Оплата проходит на стороне ЮKassa. Данные карты на сайт не попадают.',
-    licenseNote: 'После оплаты архив скачается сразу на этой странице. Ссылка на скачивание остаётся рабочей при повторном открытии страницы.',
-    errEmail: 'Укажите корректный email',
-    errMany: 'Слишком много попыток. Попробуйте через минуту.',
-    errNet: 'Не удалось создать платёж. Попробуйте ещё раз чуть позже.',
-    errPay: 'Платёж не создан',
-    orderChecking: 'Проверяем оплату…',
-    orderCheckingNote: 'Это занимает несколько секунд. Не закрывайте страницу.',
-    orderPaidTitle: 'Оплата получена — спасибо!',
-    orderPaidNote: (num) => `Лицензия №${num} уже внутри архива вместе со шрифтами.`,
-    download: 'Скачать архив с лицензией',
-    orderCanceledTitle: 'Оплата не завершена',
-    orderCanceledNote: 'Платёж отменён или не прошёл. Можно попробовать ещё раз.',
-    orderErrorTitle: 'Не удалось проверить оплату',
-    orderErrorNote: 'Если деньги списались — напишите нам, поможем.',
-    retry: 'Попробовать снова',
-    orderNotFound: 'Заказ не найден. Проверьте ссылку из письма или создайте новый заказ.',
-    support: 'Поддержка',
-  },
-  en: {
-    buyEyebrow: 'Buy online',
-    buyTitle: 'Buy the font archive',
-    buyLead: (price) => `Every font in the collection in one archive: TTF and WOFF2 plus a personal numbered license. Price — ${price} ₽, payment via YooKassa.`,
-    included: 'Included',
-    emailLabel: 'Email for receipt and license',
-    emailPlaceholder: 'you@example.com',
-    pay: (price) => `Pay ${price} ₽`,
-    paying: 'Creating payment…',
-    secure: 'Payment is handled by YooKassa. Card details never touch this site.',
-    licenseNote: 'After payment the archive downloads right on this page. The download link keeps working if you reopen the page.',
-    errEmail: 'Enter a valid email',
-    errMany: 'Too many attempts. Try again in a minute.',
-    errNet: 'Could not create the payment. Please try again a little later.',
-    errPay: 'Payment was not created',
-    orderChecking: 'Checking payment…',
-    orderCheckingNote: 'This takes a few seconds. Please keep this page open.',
-    orderPaidTitle: 'Payment received — thank you!',
-    orderPaidNote: (num) => `License #${num} is inside the archive together with the fonts.`,
-    download: 'Download archive with license',
-    orderCanceledTitle: 'Payment not completed',
-    orderCanceledNote: 'The payment was cancelled or failed. You can try again.',
-    orderErrorTitle: 'Could not verify payment',
-    orderErrorNote: 'If you were charged, contact us and we will help.',
-    retry: 'Try again',
-    orderNotFound: 'Order not found. Check the link or create a new order.',
-    support: 'Support',
-  },
-};
+const API = 'https://api.vetor-studio.ru/fonts';
+const RECENT = 'vetor-shop-recent-v1';
+const ATTEMPT = 'vetor-shop-attempt-v1';
 
-function normalizeEmail(value) {
-  return String(value || '').trim();
+function remember(key, value) {
+  try {
+    if (value) localStorage.setItem(key, JSON.stringify({ value, at: Date.now() }));
+    else localStorage.removeItem(key);
+  } catch { /* Private browsing may disable storage. */ }
 }
 
-function isValidEmail(value) {
-  return /^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,}$/.test(value);
+function recent(key, hours) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (saved && Date.now() - saved.at < hours * 3600000) return saved.value;
+  } catch { /* Use the return link. */ }
+  return '';
 }
 
-export function FontCheckout({ language = 'ru' }) {
-  const t = TEXT[language === 'en' ? 'en' : 'ru'];
+export function returnedOrder() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get('order') || params.get('paid') || recent(RECENT, 24 * 7);
+}
+
+async function request(path, options = {}) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 25000);
+  try {
+    const response = await fetch(API + path, { ...options, cache: 'no-store', referrerPolicy: 'no-referrer', signal: controller.signal });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw Object.assign(new Error(data.error), { status: response.status });
+    return data;
+  } finally { clearTimeout(timeout); }
+}
+
+export function useCatalog() {
   const [product, setProduct] = useState(null);
-  const [email, setEmail] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [orderId] = useState(() => {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      return params.get('order') || params.get('paid') || '';
-    } catch {
-      return '';
-    }
-  });
+  const [refresh, setRefresh] = useState(0);
+  useEffect(() => {
+    let active = true;
+    setProduct(null);
+    request('/product').then(data => {
+      if (!data.version || !data.fonts?.length || data.currency !== 'RUB' || !(Number(data.price) > 0)) throw new Error();
+      if (active) setProduct(data);
+    }).catch(() => { if (active) setProduct(false); });
+    return () => { active = false; };
+  }, [refresh]);
+  return [product, () => setRefresh(n => n + 1)];
+}
+
+function Price({ value }) {
+  return <>{Number(value).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} <span>₽</span></>;
+}
+
+function Support({ en }) {
+  return <p>{en ? 'Support' : 'Поддержка'} · <a href="mailto:Vetor-studio@yandex.com">Vetor-studio@yandex.com</a> · <a href="https://t.me/felwory" target="_blank" rel="noreferrer">Telegram</a></p>;
+}
+
+function Order({ en, id, close }) {
   const [order, setOrder] = useState(null);
-  const [orderError, setOrderError] = useState('');
-  const pollTimer = useRef(null);
-  const alive = useRef(true);
-
+  const [round, setRound] = useState(0);
+  const [stopped, setStopped] = useState(false);
+  const panel = useRef(null);
   useEffect(() => {
-    alive.current = true;
-    fetch(`${API_BASE}/product`, { cache: 'no-store' })
-      .then(async (response) => {
-        const data = await response.json().catch(() => null);
-        if (!response.ok || !data?.ok) throw new Error(data?.error || `HTTP ${response.status}`);
-        if (alive.current) setProduct(data);
-      })
-      .catch(() => {
-        /* каталог не загрузился — форма всё равно работает с ценой по умолчанию */
-      });
-    return () => { alive.current = false; };
-  }, []);
-
-  const refreshOrder = useCallback(async (id) => {
-    if (!id) return null;
-    try {
-      const response = await fetch(`${API_BASE}/order/${encodeURIComponent(id)}`, { cache: 'no-store' });
-      const data = await response.json().catch(() => null);
-      if (!response.ok || !data?.ok) {
-        const message = response.status === 404 ? t.orderNotFound : t.orderErrorNote;
-        if (alive.current) {
-          setOrderError(message);
-          setOrder({ status: response.status === 404 ? 'not_found' : 'error' });
+    panel.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [id]);
+  useEffect(() => {
+    let active = true;
+    let timer;
+    let attempts = 0;
+    setStopped(false);
+    setOrder(null);
+    const check = async () => {
+      attempts += 1;
+      try {
+        const result = await request('/order/' + encodeURIComponent(id));
+        if (!active) return;
+        setOrder(result);
+        if (result.status !== 'pending') return;
+      } catch (error) {
+        if (!active) return;
+        if (error.status === 404) {
+          setOrder({ status: 'not_found' });
+          return;
         }
-        return null;
+        if (attempts >= 3 || (error.status && error.status < 500)) {
+          setOrder({ status: 'error' });
+          return;
+        }
       }
-      if (alive.current) {
-        setOrder(data);
-        setOrderError('');
-      }
-      return data;
-    } catch {
-      if (alive.current) {
-        setOrderError(t.orderErrorNote);
-        setOrder((current) => current || { status: 'error' });
-      }
-      return null;
-    }
-  }, [t]);
-
-  useEffect(() => {
-    if (!orderId) return undefined;
-    let stopped = false;
-    const tick = async () => {
-      if (stopped) return;
-      const data = await refreshOrder(orderId);
-      if (stopped) return;
-      if (!data || data.status === 'pending') {
-        pollTimer.current = window.setTimeout(tick, 2500);
-      }
+      if (attempts >= 12) setStopped(true);
+      else timer = window.setTimeout(check, Math.min(8000, attempts * 2500));
     };
-    void tick();
-    return () => {
-      stopped = true;
-      if (pollTimer.current) window.clearTimeout(pollTimer.current);
-    };
-  }, [orderId, refreshOrder]);
+    void check();
+    return () => { active = false; clearTimeout(timer); };
+  }, [id, round]);
 
-  const price = useMemo(() => {
-    const raw = product?.price || FALLBACK_PRICE;
-    const number = Number(raw);
-    return Number.isFinite(number) ? String(number).replace(/\.00$/, '') : raw;
-  }, [product]);
-
-  const pay = async (event) => {
-    event.preventDefault();
-    setError('');
-    const cleaned = normalizeEmail(email);
-    if (!isValidEmail(cleaned)) {
-      setError(t.errEmail);
-      return;
-    }
-    setBusy(true);
-    try {
-      const response = await fetch(`${API_BASE}/create`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: cleaned }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (response.ok && data.confirmation_url) {
-        window.location.assign(data.confirmation_url);
-        return;
-      }
-      if (response.status === 422 && data.error === 'receipt_required') setError(t.errEmail);
-      else if (data.error === 'bad_email') setError(t.errEmail);
-      else if (response.status === 429) setError(t.errMany);
-      else if (response.status === 400) setError(t.errPay);
-      else setError(t.errNet);
-    } catch {
-      setError(t.errNet);
-    } finally {
-      if (alive.current) setBusy(false);
-    }
-  };
-
-  const status = order?.status || '';
-  const paid = Boolean(order?.paid && order?.download_url);
-  const orderActive = Boolean(orderId && !paid && status !== 'canceled' && status !== 'not_found' && status !== 'error');
-
+  const paid = order?.paid && order.status === 'succeeded' && order.download_url;
+  const canceled = order?.status === 'canceled';
+  const missing = order?.status === 'not_found';
+  const waiting = !stopped && (!order || order.status === 'pending');
+  const retry = !paid && !waiting && !canceled && !missing;
   return (
     <div className="font-shop">
-      {orderId && (
-        <section className="font-order surface-panel" aria-live="polite">
-          {paid ? (
-            <>
-              <span className="font-order-badge is-paid">✓</span>
-              <h2>{t.orderPaidTitle}</h2>
-              <p>{t.orderPaidNote(order.license_number || '—')}</p>
-              <div className="font-order-actions">
-                <a className="cta-button primary font-order-download" href={order.download_url}>
-                  {t.download}
-                </a>
-                <span className="font-order-meta">
-                  {price} {order.currency === 'RUB' || !order.currency ? '₽' : order.currency}
-                </span>
-              </div>
-            </>
-          ) : orderActive || !order ? (
-            <>
-              <span className="font-order-spinner" aria-hidden="true" />
-              <h2>{t.orderChecking}</h2>
-              <p>{t.orderCheckingNote}</p>
-            </>
-          ) : (
-            <>
-              <span className="font-order-badge is-failed">!</span>
-              <h2>{status === 'canceled' ? t.orderCanceledTitle : t.orderErrorTitle}</h2>
-              <p>{orderError || (status === 'canceled' ? t.orderCanceledNote : t.orderErrorNote)}</p>
-              <div className="font-order-actions">
-                <a className="cta-button secondary" href="/fonts#font-buy">{t.retry}</a>
-              </div>
-            </>
-          )}
-        </section>
-      )}
-
-      {!paid && (
-        <section className="font-buy surface-panel" id="font-buy">
-          <div className="font-buy-head">
-            <div>
-              <p className="eyebrow">{t.buyEyebrow}</p>
-              <h2>{t.buyTitle}</h2>
-              <p>{t.buyLead(price)}</p>
-            </div>
-            <div className="font-buy-price" aria-label={`${price} ₽`}>
-              {price} <span>₽</span>
-            </div>
+      <section className="font-order surface-panel ym-hide-content" ref={panel} tabIndex={-1} aria-live="polite">
+        {paid ? <>
+          <span className="font-order-badge is-paid">✓</span>
+          <h2>{en ? 'Payment received. Thank you!' : 'Оплата получена — спасибо!'}</h2>
+          <p>{en ? 'Your archive includes license ' : 'В архиве ваша лицензия №'}{order.license_number}.</p>
+          <div className="font-order-actions">
+            <a className="cta-button primary font-order-download" rel="noreferrer" href={order.download_url}>{en ? 'Download licensed archive' : 'Скачать архив с лицензией'}</a>
+            <span className="font-order-meta"><Price value={order.amount} /></span>
           </div>
-
-          {product?.fonts?.length ? (
-            <ul className="font-buy-list">
-              {product.fonts.map((item) => (
-                <li key={item.family}>
-                  <strong>{item.family}</strong>
-                  {item.note ? <span> — {item.note}</span> : null}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-
-          <form className="font-buy-form" onSubmit={(event) => void pay(event)}>
-            <label className="font-buy-field">
-              <span>{t.emailLabel}</span>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder={t.emailPlaceholder}
-                autoComplete="email"
-                disabled={busy}
-              />
-            </label>
-            <button className="cta-button primary font-buy-submit" type="submit" disabled={busy}>
-              {busy ? t.paying : t.pay(price)}
-            </button>
-          </form>
-          {error && <p className="font-buy-error" role="alert">{error}</p>}
-          <div className="font-buy-notes">
-            <p>{t.licenseNote}</p>
-            <p>{t.secure}</p>
-            {product?.support?.email ? (
-              <p>
-                {t.support}: <a href={`mailto:${product.support.email}`}>{product.support.email}</a>
-                {product.support.telegram ? (
-                  <> · <a href={product.support.telegram} target="_blank" rel="noopener noreferrer">Telegram</a></>
-                ) : null}
-              </p>
-            ) : null}
-          </div>
-        </section>
-      )}
+          <p>{en ? 'Bookmark this private link to download again.' : 'Сохраните эту личную ссылку для повторного скачивания.'} <a href={window.location.pathname + '?order=' + encodeURIComponent(id)}>{en ? 'Order page' : 'Страница заказа'}</a></p>
+        </> : waiting ? <>
+          <span className="font-order-spinner" aria-hidden="true" />
+          <h2>{en ? 'Checking payment…' : 'Проверяем оплату…'}</h2>
+          <p>{en ? 'Please do not pay twice.' : 'Дождитесь подтверждения. Не оплачивайте повторно.'}</p>
+        </> : <>
+          <span className="font-order-badge is-failed">!</span>
+          <h2>{canceled ? (en ? 'Payment canceled' : 'Платёж отменён') : missing ? (en ? 'Order not found' : 'Заказ не найден') : (en ? 'Payment not confirmed yet' : 'Пока нет подтверждения оплаты')}</h2>
+          {!canceled && <p>{en ? 'If you were charged, contact support before trying again.' : 'Если деньги списались, обратитесь в поддержку. Повторно платить не нужно.'}</p>}
+        </>}
+        <div className="font-order-actions">
+          {retry && <button className="cta-button secondary" type="button" onClick={() => setRound(r => r + 1)}>{en ? 'Check status' : 'Проверить статус'}</button>}
+          {stopped && order?.confirmation_url && <a className="cta-button secondary" rel="noreferrer" href={order.confirmation_url}>{en ? 'Resume payment' : 'Вернуться к этому платежу'}</a>}
+          {(paid || missing || canceled || retry) && <button type="button" className="cta-button secondary" onClick={close}>{retry ? (en ? 'Leave order' : 'Закрыть заказ') : (en ? 'Back to fonts' : 'Вернуться к шрифтам')}</button>}
+        </div>
+        <Support en={en} />
+      </section>
     </div>
   );
 }
 
-export default FontCheckout;
+export default function FontCheckout({ language, product, reload, orderId, onClose }) {
+  const en = language === 'en';
+  const [email, setEmail] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const lock = useRef(false);
+  const attempt = useRef('');
+  if (orderId) return <Order key={orderId} en={en} id={orderId} close={onClose} />;
+  if (!product) return <div className="font-shop"><section className="font-buy surface-panel" id="font-buy" aria-live="polite">
+    {product === null ? (en ? 'Loading the price…' : 'Загружаем цену…') : <>
+      <p>{en ? 'Could not load the catalog.' : 'Не удалось загрузить состав и цену архива.'}</p>
+      <button className="cta-button secondary" type="button" onClick={reload}>{en ? 'Retry' : 'Попробовать снова'}</button>
+      <Support en={en} />
+    </>}
+  </section></div>;
+
+  const pay = async event => {
+    event.preventDefault();
+    if (lock.current) return;
+    lock.current = true;
+    track('font_checkout');
+    setError('');
+    setBusy(true);
+    try {
+      const current = recent(RECENT, 24 * 7);
+      if (current) { window.location.assign('?order=' + encodeURIComponent(current)); return; }
+      attempt.current = attempt.current || recent(ATTEMPT, 22) || crypto.randomUUID();
+      remember(ATTEMPT, attempt.current);
+      const data = await request('/create', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), attempt: attempt.current, version: product.version }),
+      });
+      if (!data.order_id) throw new Error();
+      remember(RECENT, data.order_id);
+      track('font_payment_created');
+      remember(ATTEMPT, '');
+      window.location.assign(data.confirmation_url || '?order=' + encodeURIComponent(data.order_id));
+    } catch (err) {
+      if (err.status === 409 || err.status === 400) {
+        attempt.current = '';
+        remember(ATTEMPT, '');
+      }
+      if (err.message === 'catalog_changed') {
+        setError(en ? 'The catalog changed. Review the price and try again.' : 'Состав или цена изменились. Проверьте обновлённый набор перед оплатой.');
+        reload();
+      } else if (err.message === 'bad_email') setError(en ? 'Check your email' : 'Проверьте адрес почты.');
+      else if (err.status === 429) setError(en ? 'Try again in a minute.' : 'Попробуйте через минуту.');
+      else setError(en ? 'Payment could not be opened. Check your email address and try again.' : 'Не удалось открыть оплату. Проверьте адрес почты и повторите попытку.');
+      lock.current = false;
+      setBusy(false);
+    }
+  };
+
+  return <div className="font-shop">
+    <section className="font-buy surface-panel" id="font-buy">
+      <div className="font-buy-head">
+        <div>
+          <p className="eyebrow">{en ? 'Buy online' : 'Покупка на сайте'}</p>
+          <h2>{en ? 'Buy the font archive' : 'Купить архив шрифтов'}</h2>
+          <p>{en ? 'TTF, WOFF2 and a numbered license for personal and commercial projects, up to 5 devices.' : 'TTF, WOFF2 и номерная лицензия для личных и коммерческих проектов одного лицензиата, до 5 устройств.'}</p>
+        </div>
+        <div className="font-buy-price"><Price value={product.price} /></div>
+      </div>
+      <ul className="font-buy-list">
+        {product.fonts.map(item => <li key={item.family}><strong>{item.family}</strong>{item.note && <span> — {item.note}</span>}</li>)}
+      </ul>
+      <form className="font-buy-form ym-hide-content" onSubmit={pay}>
+        <label className="font-buy-field">
+          <span>{en ? 'Email for receipt and license' : 'Email для чека и лицензии'}</span>
+          <input type="email" required maxLength={254} className="ym-disable-keys" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" autoComplete="email" disabled={busy} />
+        </label>
+        <button className="cta-button primary font-buy-submit" type="submit" disabled={busy}>
+          {busy ? (en ? 'Opening payment…' : 'Открываем оплату…') : <>{en ? 'Pay ' : 'Оплатить '}<Price value={product.price} /></>}
+        </button>
+      </form>
+      {error && <p className="font-buy-error" role="alert">{error}</p>}
+      <div className="font-buy-notes">
+        <p>{en ? 'After checkout, return here and click Download. Do not share the archive or resell the fonts.' : 'После оплаты вернитесь на сайт и нажмите «Скачать архив». Передача файлов шрифтов другим лицам и перепродажа запрещены.'}</p>
+        {product.mail && <p>{en ? 'We will also email your link.' : 'Ссылку также отправим на почту.'}</p>}
+        <p>{en ? 'Payment via YooKassa. Card details stay with the payment provider.' : 'Оплата через ЮKassa. Данные карты на сайт не попадают.'}</p>
+        <Support en={en} />
+      </div>
+    </section>
+  </div>;
+}
+
+export function forgetOrder() {
+  remember(RECENT, '');
+  const url = new URL(window.location.href);
+  url.searchParams.delete('order');
+  url.searchParams.delete('paid');
+  window.history.replaceState({}, '', url.pathname + url.search);
+}

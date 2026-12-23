@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // «Оставить чаевые»: сайт присылает сумму на наш сервер (api.vetor-studio.ru/tips),
 // сервер создаёт платёж в ЮKassa и возвращает ссылку — оплата происходит на стороне
@@ -52,38 +52,80 @@ function TipJar({ lang = 'ru' }) {
   const [error, setError] = useState('');
   const [thanks, setThanks] = useState(false);
 
-  // Возврат с оплаты: /tools?tip=thanks — показываем благодарность и чистим адрес.
+  const attempt = useRef('');
+  const [checking, setChecking] = useState(false);
+  const [tipId] = useState(() => new URLSearchParams(location.search).get('tip'));
+
   useEffect(() => {
-    try {
-      const q = new URLSearchParams(window.location.search);
-      if (q.get('tip') !== 'thanks') return;
-      setThanks(true);
-      q.delete('tip');
-      const rest = q.toString();
-      window.history.replaceState(null, '', `${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`);
-    } catch { /* без адресной строки обойдёмся */ }
-  }, []);
+    if (!tipId) return undefined;
+    let active = true;
+    let timer;
+    let payment;
+    try { payment = sessionStorage.getItem('vetor-tip-' + tipId); } catch { /* storage disabled */ }
+    const clean = new URL(location.href);
+    clean.searchParams.delete('tip');
+    window.history.replaceState(window.history.state, '', clean.pathname + clean.search + clean.hash);
+    const unknown = lang === 'ru' ? 'Статус чаевых пока не подтверждён. Если деньги списались, не платите повторно.' : 'Tip status unknown. If you were charged, do not pay again.';
+    if (!payment || !/^[0-9a-f-]{36}$/i.test(tipId)) {
+      setError(unknown);
+      return undefined;
+    }
+    const controller = new AbortController();
+    let tries = 0;
+    async function check() {
+      try {
+        const res = await fetch('https://api.vetor-studio.ru/tips/status/' + encodeURIComponent(payment) + '/' + tipId,
+          { cache: 'no-store', referrerPolicy: 'no-referrer', signal: controller.signal });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        if (!active) return;
+        if (data.status === 'pending' && ++tries < 5) {
+          timer = setTimeout(check, 3500);
+          return;
+        }
+        setChecking(false);
+        if (data.status === 'succeeded') {
+          setThanks(true);
+          setError('');
+        } else if (data.status === 'canceled') {
+          setError(lang === 'ru' ? 'Платёж отменён.' : 'Payment canceled.');
+        } else setError(unknown);
+      } catch {
+        if (active) { setChecking(false); setError(unknown); }
+      }
+    }
+    setChecking(true);
+    const timeout = setTimeout(() => controller.abort(), 45000);
+    void check();
+    return () => { active = false; controller.abort(); clearTimeout(timer); clearTimeout(timeout); };
+  }, [tipId, lang]);
 
   const value = custom.trim() ? Number(custom.replace(',', '.')) : amount;
 
   async function pay() {
     setError('');
     if (!Number.isFinite(value) || value < MIN || value > MAX) { setError(t.errRange); return; }
+    if (needEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) { setError(t.errEmail); return; }
     setBusy(true);
+    setThanks(false);
+    setChecking(false);
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 25000);
     try {
+      if (!attempt.current) attempt.current = crypto.randomUUID();
       const res = await fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount: Math.round(value * 100) / 100, ...(email.trim() ? { email: email.trim() } : {}) }),
+        body: JSON.stringify({ attempt: attempt.current, amount: Math.round(value * 100) / 100, ...(email.trim() ? { email: email.trim() } : {}) }),
         signal: ctl.signal,
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.confirmation_url) {
+        try { sessionStorage.setItem('vetor-tip-' + data.attempt, data.payment_id); } catch { /* fall back to neutral text */ }
         window.location.assign(data.confirmation_url);
         return;
       }
+      if (res.status === 400 || res.status === 422) attempt.current = '';
       if (res.status === 422 && data.error === 'receipt_required') { setNeedEmail(true); setError(t.emailHint); }
       else if (data.error === 'bad_email') setError(t.errEmail);
       else if (data.error === 'amount_out_of_range') setError(t.errRange);
@@ -122,13 +164,13 @@ function TipJar({ lang = 'ru' }) {
         {needEmail && (
           <label className="tip-jar-field">
             <span>{t.email}</span>
-            <input type="email" value={email} placeholder="name@example.com" onChange={(e) => setEmail(e.target.value)} />
+            <input className="ym-disable-keys" type="email" value={email} placeholder="name@example.com" onChange={(e) => setEmail(e.target.value)} />
           </label>
         )}
       </div>
       <div className="tip-jar-row">
-        <button type="button" className="tools-btn primary" onClick={pay} disabled={busy}>
-          {busy ? t.paying : t.pay(Number.isFinite(value) ? value : '')}
+        <button type="button" className="tools-btn primary" onClick={pay} disabled={busy || checking}>
+          {checking ? (lang === 'ru' ? 'Проверяем оплату…' : 'Checking…') : busy ? t.paying : t.pay(Number.isFinite(value) ? value : '')}
         </button>
         <span className="tip-jar-note">{t.secure}</span>
       </div>

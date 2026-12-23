@@ -17,7 +17,7 @@
     {
       "ruName": "CTR-превью",
       "enName": "CTR thumbnail",
-      "ruDescription": "Работа на кликабельность, эмоцию и readable text, 2 правки.",
+      "ruDescription": "Акцент на кликабельности, эмоциях и читаемости текста, 2 правки.",
       "enDescription": "Focused on clickability, emotion, and readable text, 2 revisions.",
       "price": "3 200 ₽",
       "accentColor": "#ff8a3d"
@@ -34,10 +34,11 @@
   "services": [
     {
       "ruName": "Логотип",
+      "category": "logo",
       "enName": "Logo",
-      "ruDescription": "Текстовый, комбинированный или mini identity. 2 варианта, 2 правки.",
-      "enDescription": "Text, combined mark, or mini identity. 2 options, 2 revisions.",
-      "price": "от 7 000 ₽",
+      "ruDescription": "Текстовый логотип или леттеринг. 2 концепта, 2 правки.",
+      "enDescription": "Wordmark or lettering. 2 concepts, 2 revisions.",
+      "price": "от 5 000 ₽",
       "accentColor": "#75d0ff"
     },
     {

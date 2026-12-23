@@ -1,6 +1,7 @@
 import ImageWithFallback from './ImageWithFallback';
 import DevEditButton from './DevEditButton';
-import FontCheckout from './FontCheckout';
+import { useState } from 'react';
+import FontCheckout, { useCatalog, returnedOrder, forgetOrder } from './FontCheckout';
 import { withBase } from '../utils/format';
 
 const PLACEHOLDER = '/gallery/gallery-placeholder.svg';
@@ -9,20 +10,20 @@ const fontsText = {
   ru: {
     eyebrow: 'Шрифты',
     title: 'Авторские шрифты Vetor',
-    lead: 'Авторские гарнитуры с поддержкой кириллицы для заголовков, обложек и брендинга. Купите архив со шрифтами и персональной лицензией прямо на сайте — 850 ₽, оплата через ЮKassa.',
+    lead: 'Авторские гарнитуры с поддержкой кириллицы для заголовков, обложек и брендинга. Купите архив со шрифтами и персональной лицензией прямо на сайте. Оплата через ЮKassa.',
     buy: 'Купить архив',
     createItem: 'Добавить шрифт',
     empty: 'Шрифты пока не добавлены',
-    note: 'В архив входят все шрифты коллекции: TTF и WOFF2, инструкция и лицензия с уникальным номером. После оплаты архив доступен для скачивания сразу на этой странице.',
+    note: 'Точный состав набора указан в форме оплаты. В архиве также есть инструкция и персональная лицензия.',
   },
   en: {
     eyebrow: 'Fonts',
     title: 'Vetor custom fonts',
-    lead: 'Original Cyrillic typefaces for headlines, covers, and branding. Buy the archive with all fonts and a personal license right on this site — 850 ₽ via YooKassa.',
+    lead: 'Original Cyrillic typefaces for headlines, covers, and branding. See the list of included fonts and buy the bundle via YooKassa.',
     buy: 'Buy archive',
     createItem: 'Add font',
     empty: 'No fonts yet',
-    note: 'The archive includes every font in the collection: TTF and WOFF2, a readme and a numbered license. After payment the archive can be downloaded right on this page.',
+    note: 'See the checkout form for the list of included fonts. A readme and a numbered license are included.',
   },
 };
 
@@ -36,6 +37,17 @@ function FontsPage({
   onEditItem,
   onDeleteItem,
 }) {
+  const [product, reload] = useCatalog();
+  const [orderId, setOrderId] = useState(returnedOrder);
+  const closeOrder = () => {
+    forgetOrder();
+    setOrderId('');
+  };
+  if (orderId) {
+    return <section className="section-page fonts-page">
+      <FontCheckout language={language} orderId={orderId} onClose={closeOrder} />
+    </section>;
+  }
   const base = fontsText[language] ?? fontsText.ru;
   const ui = {
     ...base,
@@ -57,7 +69,7 @@ function FontsPage({
         {studioEnabled && onEditHeading ? <DevEditButton label="Edit heading" onClick={onEditHeading} className="section-edit-button" /> : null}
         <p className="eyebrow">{ui.eyebrow}</p>
         <h1>{ui.title}</h1>
-        <p>{ui.lead}</p>
+        <p>{ui.lead}{product ? ' · ' + Number(product.price).toLocaleString('ru-RU') + ' ₽' : ''}</p>
         {studioEnabled && onCreateItem ? (
           <div className="design-actions-row">
             <button type="button" className="cta-button secondary" onClick={onCreateItem}>
@@ -101,7 +113,8 @@ function FontsPage({
                     <h2>{font.name}</h2>
                     {font[styleKey] ? <span className="font-card-style">{font[styleKey]}</span> : null}
                   </div>
-                  {font[descriptionKey] ? <p>{font[descriptionKey]}</p> : null}
+                  <p>{font[descriptionKey] || font.ruDescription}</p>
+                  {product?.fonts?.some(item => item.id === font.id) ? (
                   <a className="cta-button primary font-card-download" href="#font-buy" onClick={scrollToBuy}>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
@@ -110,6 +123,9 @@ function FontsPage({
                     </svg>
                     {ui.buy}
                   </a>
+                  ) : product ? (
+                    <p>{language === 'ru' ? 'Образец из портфолио. В архив не входит.' : 'Portfolio sample. Not included in the archive.'}</p>
+                  ) : null}
                 </div>
               </article>
             );
@@ -121,7 +137,7 @@ function FontsPage({
         </div>
       )}
 
-      <FontCheckout language={language} />
+      <FontCheckout language={language} product={product} reload={reload} />
 
       <p className="fonts-shop-note">{ui.note}</p>
     </section>

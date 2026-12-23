@@ -220,7 +220,7 @@ const SECTION_META = {
     },
     '/fonts': {
       title: 'Авторские шрифты Vetor — купить кириллические шрифты | Vetor Studio',
-      description: 'Авторские шрифты Vetor с поддержкой кириллицы: акцидентные и текстовые гарнитуры для заголовков, обложек и брендинга. Архив со шрифтами и персональной лицензией — 850 ₽, оплата на сайте через ЮKassa.',
+      description: 'Авторские шрифты Vetor с поддержкой кириллицы: акцидентные и текстовые гарнитуры для заголовков, обложек и брендинга. Архив со шрифтами и персональной лицензией. Оплата через ЮKassa.',
       keywords: 'авторские шрифты, скачать шрифт, кириллический шрифт, шрифт с кириллицей, шрифт для заголовков, разработка шрифта на заказ',
       image: '/og/fonts.png',
       service: 'Авторские шрифты и разработка шрифта на заказ',
@@ -280,7 +280,7 @@ const SECTION_META = {
     },
     '/fonts': {
       title: 'Vetor original fonts — buy Cyrillic typefaces | Vetor Studio',
-      description: 'Original Vetor typefaces with Cyrillic support: display and text fonts for headlines, covers, and branding. The archive with fonts and a personal license — 850 ₽, pay online via YooKassa.',
+      description: 'Original Vetor typefaces with Cyrillic support: display and text fonts for headlines, covers, and branding. The archive with fonts and a personal license. Pay online via YooKassa.',
       keywords: 'original fonts, buy font, cyrillic font, display font, headline font, custom font design',
       image: '/og/fonts.png',
       service: 'Original fonts and custom typeface design',
@@ -623,6 +623,7 @@ function buildBreadcrumb(logicalPath, lang, langUrl, heading) {
 }
 
 async function main() {
+  const prices = await readJson('pricing.json', { thumbnailSegments: [], services: [], channelPackages: [] });
   const [siteConfig, tags, videos, music, blog, gallery, toolsData] = await Promise.all([
     readJson('siteConfig.json', {}),
     readJson('tags.json', []),
@@ -800,6 +801,12 @@ async function main() {
     // описаниями (по категориям) — краулеры без JS (Яндекс) получают пути обхода
     // ко всем страницам тулов и релевантный контент для ранжирования хаба.
     let extraHtml = '';
+    if (logicalPath === '/price' || logicalPath === '/previews') {
+
+      const rows = [...prices.thumbnailSegments, ...(logicalPath === '/price' ? [...prices.services, ...prices.channelPackages] : [])];
+      extraHtml = '<ul>' + rows.map(row => '<li>' + escText(lang === 'ru' ? row.ruName : row.enName)
+        + ' — ' + escText(row.price) + '</li>').join('') + '</ul>';
+    }
     if (logicalPath === '/tools') {
       const ready = tools.filter((tool) => tool.status === 'ready' && tool.listed !== false);
       const groups = toolCategories.map((cat) => {

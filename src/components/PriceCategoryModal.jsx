@@ -1,3 +1,4 @@
+import QuotePrice from './QuotePrice';
 import { useRef } from 'react';
 import DevEditButton from './DevEditButton';
 import BeforeAfterSlider from './BeforeAfterSlider';
@@ -14,7 +15,7 @@ const DEFAULT_RESTORATION = {
   afterBw: '/restoration/bw.png',
 };
 
-function PriceCategoryModal({ category, language, contactUrl, studioEnabled = false, onEdit, onClose }) {
+function PriceCategoryModal({ telegram, category, language, contactUrl, studioEnabled = false, onEdit, onClose }) {
   const modalRef = useRef(null);
   const isOpen = Boolean(category);
   useModalAccessibility({ isOpen, modalRef, onClose });
@@ -76,7 +77,7 @@ function PriceCategoryModal({ category, language, contactUrl, studioEnabled = fa
                       <span>{row[nameKey] || row.ruName}</span>
                       {row[descKey] || row.ruDescription ? <p>{row[descKey] || row.ruDescription}</p> : null}
                     </div>
-                    <strong>{row.price}</strong>
+                    <QuotePrice telegram={telegram} language={language} name={row[nameKey] || row.ruName} price={row.price} />
                   </div>
                 ))}
               </div>

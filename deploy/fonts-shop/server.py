@@ -8,7 +8,7 @@
 
   GET  /fonts/health
   GET  /fonts/product
-  POST /fonts/create            {"email": "buyer@example.com"} -> {"confirmation_url", "order_id"}
+  POST /fonts/create            {"email": "buyer@example.com", "attempt": "<uuid>", "version": "..."} -> {"confirmation_url", "order_id"}
   GET  /fonts/order/<order_id>  -> {"status", "paid", "download_url"?}
   GET  /fonts/download/<order_id>?token=<download_token> -> application/zip
 
@@ -24,6 +24,12 @@ Env (файл /opt/fonts-shop/.env или FONTS_ENV_FILE):
 
 import base64
 import hashlib
+import shutil
+import smtplib
+import ssl
+import logging
+from email.message import EmailMessage
+from orders import Orders
 import hmac
 import html
 import io
@@ -68,6 +74,8 @@ def load_env():
         "YOOKASSA_SHOP_ID": "",
         "YOOKASSA_SECRET_KEY": "",
         "YOOKASSA_VAT_CODE": "1",
+        "SMTP_HOST": "", "SMTP_PORT": "465", "SMTP_USER": "",
+        "SMTP_PASSWORD": "", "SMTP_FROM": "",
     }
     if ENV_FILE.is_file():
         with open(ENV_FILE, encoding="utf-8") as fh:
@@ -91,7 +99,9 @@ AUTH = "Basic " + base64.b64encode(
 _lock = threading.Lock()
 _hits = {}
 _total = []
-_orders_cache = None
+_creation_lock = threading.Lock()
+MAIL = bool(YK["SMTP_HOST"] and YK["SMTP_FROM"])
+os.umask(0o077)
 
 
 def now_iso():
@@ -127,7 +137,7 @@ def load_product():
         amount = Decimal(price).quantize(Decimal("0.01"))
     except InvalidOperation as exc:
         raise RuntimeError("некорректная цена товара: %s" % price) from exc
-    if amount <= 0:
+    if not amount.is_finite() or amount <= 0:
         raise RuntimeError("цена товара должна быть положительной")
     product["price"] = f"{amount:.2f}"
     product.setdefault("currency", "RUB")
@@ -137,12 +147,48 @@ def load_product():
     return product
 
 
-PRODUCT = load_product()
+def snapshot_catalog():
+    # Keep immutable copies of the files referenced by outstanding purchases.
+    product = load_product()
+    sources = {}
+    for item in product["fonts"]:
+        for name in item.get("files", []):
+            path = (STORE_DIR / name).resolve()
+            if (not path.is_relative_to((STORE_DIR / "fonts").resolve()) or
+                    not path.is_file() or path.suffix.lower() not in (".ttf", ".woff2", ".otf")):
+                raise ValueError("Invalid or missing font in catalog")
+            sources[path.relative_to(STORE_DIR.resolve()).as_posix()] = path
+    if not sources or not all(item.get("files") for item in product["fonts"]):
+        raise ValueError("Empty font catalog")
+    for path in (STORE_DIR / "fonts").rglob("*.txt"):
+        if path.name.startswith(("OFL", "LICENSE")):
+            sources[path.relative_to(STORE_DIR).as_posix()] = path
+    digest = hashlib.sha256(json.dumps(product, sort_keys=True).encode())
+    for name, path in sorted(sources.items()):
+        digest.update(name.encode())
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    version = digest.hexdigest()
+    directory = DATA_DIR / "catalog" / version
+    if not directory.exists():
+        temp = directory.with_name(version + "-" + uuid.uuid4().hex)
+        for name, path in sources.items():
+            dest = temp / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, dest)
+        temp.rename(directory)
+    product["version"] = version
+    product["paths"] = sorted(sources)
+    return product
+
+
+PRODUCT = snapshot_catalog()
+DB = Orders(DATA_DIR, PRODUCT)
 
 
 def public_product():
     return {
         "ok": True,
+        "version": PRODUCT["version"], "mail": MAIL,
         "id": PRODUCT["id"],
         "title": PRODUCT.get("title", "Архив шрифтов Vetor"),
         "titleEn": PRODUCT.get("titleEn", "Vetor font archive"),
@@ -150,63 +196,15 @@ def public_product():
         "currency": PRODUCT.get("currency", "RUB"),
         "licenseVersion": PRODUCT.get("licenseVersion", "1.0"),
         "fonts": [
-            {"family": item.get("family", ""), "note": item.get("note", "")}
+            {"id": item.get("id"), "family": item.get("family", ""), "note": item.get("note", "")}
             for item in PRODUCT.get("fonts", [])
         ],
         "support": {"email": SUPPORT_EMAIL, "telegram": SUPPORT_TELEGRAM},
     }
 
 
-def load_orders_unlocked():
-    global _orders_cache
-    if _orders_cache is not None:
-        return _orders_cache
-    try:
-        data = json.loads(ORDERS_FILE.read_text(encoding="utf-8"))
-        if not isinstance(data, dict):
-            raise ValueError("bad orders file")
-        data.setdefault("orders", {})
-        data.setdefault("next_license", 1)
-        _orders_cache = data
-    except Exception:  # noqa: BLE001
-        _orders_cache = {"orders": {}, "next_license": 1}
-    return _orders_cache
-
-
-def save_orders_unlocked():
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    tmp = ORDERS_FILE.with_suffix(".tmp")
-    tmp.write_text(json.dumps(load_orders_unlocked(), ensure_ascii=False, indent=2), encoding="utf-8")
-    try:
-        os.chmod(tmp, 0o600)
-    except OSError:
-        pass
-    os.replace(tmp, ORDERS_FILE)
-
-
 def get_order(order_id):
-    with _lock:
-        order = load_orders_unlocked()["orders"].get(order_id)
-        return dict(order) if order else None
-
-
-def update_order(order_id, **patch):
-    with _lock:
-        data = load_orders_unlocked()
-        order = data["orders"].get(order_id)
-        if not order:
-            return None
-        order.update(patch)
-        save_orders_unlocked()
-        return dict(order)
-
-
-def next_license_number_unlocked():
-    data = load_orders_unlocked()
-    year = datetime.now(timezone.utc).year
-    seq = int(data.get("next_license", 1))
-    data["next_license"] = seq + 1
-    return "VF-WEB-%d-%06d" % (year, seq)
+    return DB.get(order_id)
 
 
 def yookassa_request(path, method="GET", body=None, idempotence_key=None):
@@ -231,20 +229,20 @@ def yookassa_request(path, method="GET", body=None, idempotence_key=None):
             return exc.code, {}
 
 
-def create_payment(order_id, email):
-    price = PRODUCT["price"]
+def create_payment(order):
+    order_id, email, price = order["order_id"], order["email"], order["amount"]
     body = {
-        "amount": {"value": price, "currency": PRODUCT.get("currency", "RUB")},
+        "amount": {"value": price, "currency": order["currency"]},
         "capture": True,
         "confirmation": {
             "type": "redirect",
-            "return_url": "%s/fonts?order=%s" % (SITE_URL, order_id),
+            "return_url": "%s/fonts/?order=%s" % (SITE_URL, order_id),
         },
         "description": "Архив шрифтов Vetor — лицензия",
         "metadata": {
             "kind": "font_order",
             "order_id": order_id,
-            "product": PRODUCT["id"],
+            "product": order["product"],
         },
     }
     if email:
@@ -253,47 +251,90 @@ def create_payment(order_id, email):
             "items": [{
                 "description": "Архив шрифтов Vetor (цифровой товар)",
                 "quantity": "1.00",
-                "amount": {"value": price, "currency": PRODUCT.get("currency", "RUB")},
+                "amount": {"value": price, "currency": order["currency"]},
                 "vat_code": int(YK["YOOKASSA_VAT_CODE"] or 1),
                 "payment_subject": "service",
                 "payment_mode": "full_payment",
             }],
         }
-    return yookassa_request("/payments", method="POST", body=body, idempotence_key=str(uuid.uuid4()))
+    return yookassa_request("/payments", method="POST", body=body, idempotence_key=order_id)
 
 
 def refresh_payment(order, force=False):
-    payment_id = order.get("payment_id")
-    if not payment_id or order.get("status") == "succeeded":
+    if order["status"] != "pending":
         return order
-    last = float(order.get("last_checked_at") or 0)
-    if not force and time.time() - last < MIN_CHECK_INTERVAL:
+    if not force and time.time() - order.get("last_checked_at", 0) < MIN_CHECK_INTERVAL:
         return order
-    code, response = yookassa_request("/payments/" + str(payment_id))
+    payment_id = order["payment_id"]
+    code, response = yookassa_request("/payments/" + payment_id)
     if code != 200:
-        return order
-    status = str(response.get("status") or "pending")
-    paid = bool(response.get("paid")) and status == "succeeded"
-    # Сверяем сумму и метаданные, чтобы чужой платёж не открыл архив.
-    amount_ok = str(((response.get("amount") or {}).get("value")) or "") == PRODUCT["price"]
-    metadata = response.get("metadata") or {}
-    if metadata.get("order_id") and metadata.get("order_id") != order["order_id"]:
-        metadata_ok = False
+        raise RuntimeError("payment status unavailable")
+    amount, metadata = response.get("amount") or {}, response.get("metadata") or {}
+    if (response.get("id") != payment_id or metadata.get("order_id") != order["order_id"]
+            or metadata.get("kind") != "font_order" or metadata.get("product") != order["product"]
+            or amount.get("currency") != order["currency"] or amount.get("value") != order["amount"]):
+        raise ValueError("payment and order do not match")
+    state = response.get("status")
+    if state == "succeeded" and response.get("paid") is True:
+        status = "succeeded"
+    elif state == "canceled":
+        status = "canceled"
     else:
-        metadata_ok = metadata.get("kind") in (None, "font_order")
-    new_status = "succeeded" if (paid and amount_ok and metadata_ok) else ("canceled" if status == "canceled" else "pending")
-    patch = {"status": new_status, "last_checked_at": time.time()}
-    if new_status == "succeeded" and not order.get("license_number"):
-        with _lock:
-            patch["license_number"] = next_license_number_unlocked()
-            data = load_orders_unlocked()
-            record = data["orders"].get(order["order_id"])
-            if record:
-                record.update(patch)
-                save_orders_unlocked()
-                return dict(record)
-    order = update_order(order["order_id"], **patch) or order
-    return order
+        status = "pending"
+    return DB.update(order["order_id"], status=status, last_checked_at=time.time())
+
+
+def deliver(order):
+    message = EmailMessage()
+    message["From"] = YK["SMTP_FROM"]
+    message["To"] = order["email"]
+    message["Subject"] = "Vetor Studio — шрифты и лицензия " + order["license_number"]
+    message["Message-ID"] = "<%s@vetor-studio.ru>" % order["order_id"]
+    message.set_content("Спасибо за покупку! Скачайте архив с лицензией по личной ссылке. "
+                        "Сохраните письмо и не пересылайте ссылку посторонним.\n\n"
+                        + SITE_URL + "/fonts/?order=" + order["order_id"]
+                        + "\n\nПоддержка: " + SUPPORT_EMAIL)
+    context = ssl.create_default_context()
+    port = int(YK["SMTP_PORT"])
+    if port == 465:
+        smtp = smtplib.SMTP_SSL(YK["SMTP_HOST"], port, timeout=15, context=context)
+    else:
+        smtp = smtplib.SMTP(YK["SMTP_HOST"], port, timeout=15)
+    with smtp:
+        if port != 465:
+            smtp.starttls(context=context)
+        if YK["SMTP_USER"]:
+            smtp.login(YK["SMTP_USER"], YK["SMTP_PASSWORD"])
+        smtp.send_message(message)
+    DB.update(order["order_id"], mail_done=True)
+
+
+def reconcile():
+    # Browser-independent settlement, including when a customer closes the tab.
+    for row in DB.unfinished(MAIL):
+        try:
+            now = time.time()
+            if row["status"] == "pending":
+                age = now - row["started"]
+                delay = 20 if age < 600 else (300 if age < 86400 else 3600)
+                if now - row.get("last_checked_at", 0) < delay:
+                    continue
+                row = refresh_payment(row)
+            if (MAIL and row["status"] == "succeeded" and row.get("email")
+                    and not row.get("mail_done") and row.get("retry_mail_at", 0) <= now):
+                DB.update(row["order_id"], retry_mail_at=now + 600)
+                deliver(row)
+        except Exception as exc:
+            logging.warning("settlement/delivery deferred: %s", type(exc).__name__)
+
+
+def worker():
+    while True:
+        try:
+            reconcile()
+        except Exception as exc:
+            logging.error("order store unavailable: %s", type(exc).__name__)
+        time.sleep(20)
 
 
 def mask_email(email):
@@ -304,7 +345,7 @@ def mask_email(email):
 
 
 def license_text(order, product):
-    issued = datetime.now(timezone.utc).strftime("%d.%m.%Y")
+    issued = order.get("issued") or datetime.now(timezone.utc).strftime("%d.%m.%Y")
     lines = [
         "ЛИЦЕНЗИОННЫЙ ДОГОВОР (ПРОСТАЯ НЕИСКЛЮЧИТЕЛЬНАЯ ЛИЦЕНЗИЯ)",
         "на использование шрифтов",
@@ -366,7 +407,7 @@ def license_pdf(order, product):
         pdf.cell(0, 14, "Лицензия на использование шрифтов", new_x="LMARGIN", new_y="NEXT", align="C")
         pdf.ln(4)
         pdf.set_font("Cert", "", 10)
-        issued = datetime.now(timezone.utc).strftime("%d.%m.%Y")
+        issued = order.get("issued") or datetime.now(timezone.utc).strftime("%d.%m.%Y")
         rows = [
             ("Номер лицензии", str(order.get("license_number", ""))),
             ("Дата выдачи", issued),
@@ -424,7 +465,7 @@ def license_pdf(order, product):
 
 
 def license_html(order, product):
-    issued = datetime.now(timezone.utc).strftime("%d.%m.%Y")
+    issued = order.get("issued") or datetime.now(timezone.utc).strftime("%d.%m.%Y")
     e = html.escape
     fonts = "".join(
         "<li><b>%s</b>%s</li>" % (
@@ -484,9 +525,7 @@ README_TEXT = """Архив шрифтов Vetor
 ====================
 
 В архиве:
-- fonts/Vetor/      — Vetor Variable (TTF + WOFF2)
-- fonts/LifeCopy/   — LifeCopy Variable и LifeCopy Black (TTF + WOFF2)
-- fonts/WME/        — WME Sans (Variable + начертания) и WME Display (TTF + WOFF2)
+- fonts/ — %s
 - LICENSE.pdf       — персональная лицензия с номером (если PDF доступен)
 - LICENSE.html      — та же лицензия для печати/сохранения в PDF
 - LICENSE.txt       — текст той же лицензии
@@ -503,23 +542,21 @@ README_TEXT = """Архив шрифтов Vetor
 печать, сайты, видео и мерч; нельзя перепродавать или публиковать файлы шрифтов.
 
 Поддержка: %s · %s
-""" % (SUPPORT_EMAIL, SUPPORT_TELEGRAM)
+""" % ("{families}", SUPPORT_EMAIL, SUPPORT_TELEGRAM)
 
 
 def build_archive(order, product):
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-        fonts_root = STORE_DIR / "fonts"
-        if fonts_root.is_dir():
-            for path in sorted(fonts_root.rglob("*")):
-                if path.is_file() and not path.name.startswith("."):
-                    archive.write(path, "fonts/" + path.relative_to(fonts_root).as_posix())
+        root = DATA_DIR / "catalog" / product["version"]
+        for name in product["paths"]:
+            archive.write(root / name, name)
         archive.writestr("LICENSE.txt", license_text(order, product))
         archive.writestr("LICENSE.html", license_html(order, product))
         pdf = license_pdf(order, product)
         if pdf:
             archive.writestr("LICENSE.pdf", pdf)
-        archive.writestr("README.txt", README_TEXT)
+        archive.writestr("README.txt", README_TEXT.format(families=", ".join(item["family"] for item in product["fonts"])))
     return buffer.getvalue()
 
 
@@ -567,16 +604,20 @@ class Handler(BaseHTTPRequestHandler):
             order = get_order(order_id)
             if not order:
                 return self._send(404, {"ok": False, "error": "order_not_found"})
-            order = refresh_payment(order)
+            try:
+                order = refresh_payment(order)
+            except Exception:
+                return self._send(503, {"ok": False, "error": "check_unavailable"})
             paid = order.get("status") == "succeeded"
             payload = {
                 "ok": True,
                 "order_id": order_id,
                 "status": order.get("status", "pending"),
                 "paid": paid,
-                "amount": PRODUCT["price"],
-                "currency": PRODUCT.get("currency", "RUB"),
-                "product": PRODUCT.get("title"),
+                "confirmation_url": order.get("confirmation_url") if not paid else None,
+                "amount": order["amount"],
+                "currency": order["currency"],
+                "product": order["snapshot"]["title"],
                 "email": mask_email(order.get("email", "")),
                 "license_number": order.get("license_number") if paid else None,
             }
@@ -594,12 +635,15 @@ class Handler(BaseHTTPRequestHandler):
             expected = str(order.get("download_token") or "")
             if not expected or not token or not hmac.compare_digest(token.encode("utf-8"), expected.encode("utf-8")):
                 return self._send(403, {"ok": False, "error": "forbidden"})
-            if order.get("status") != "succeeded":
-                order = refresh_payment(order, force=True)
+            if order.get("status") == "pending":
+                try:
+                    order = refresh_payment(order)
+                except Exception:
+                    return self._send(503, {"ok": False, "error": "check_unavailable"})
             if order.get("status") != "succeeded":
                 return self._send(402, {"ok": False, "error": "not_paid"})
             try:
-                data = build_archive(order, PRODUCT)
+                data = build_archive(order, order["snapshot"])
             except Exception as exc:  # noqa: BLE001
                 print("archive error:", str(exc), flush=True)
                 return self._send(500, {"ok": False, "error": "archive_failed"})
@@ -612,17 +656,32 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(data)
-            with _lock:
-                record = load_orders_unlocked()["orders"].get(order_id)
-                if record:
-                    record["downloads"] = int(record.get("downloads") or 0) + 1
-                    record["last_download_at"] = now_iso()
-                    save_orders_unlocked()
+            DB.update(order_id, last_download_at=now_iso())
             return None
         return self._send(404, {"ok": False, "error": "not_found"})
 
     def do_POST(self):
         path = self.path.split("?", 1)[0].rstrip("/")
+        if path == "/fonts/webhook":
+            try:
+                size = int(self.headers.get("Content-Length", "0"))
+                if not 0 < size <= 65536:
+                    raise ValueError()
+                event = json.loads(self.rfile.read(size))
+                obj = event["object"]
+                if event.get("event") not in ("payment.succeeded", "payment.canceled"):
+                    return self._send(200, {"ok": True})
+                if not isinstance(obj.get("id"), str):
+                    raise ValueError()
+            except (TypeError, KeyError, ValueError, AttributeError):
+                return self._send(400, {"ok": False})
+            row = DB.get(obj["id"], "payment")
+            if row:
+                try:
+                    refresh_payment(row, force=True)
+                except Exception:
+                    return self._send(503, {"ok": False})
+            return self._send(200, {"ok": True})
         if path != "/fonts/create":
             return self._send(404, {"ok": False, "error": "not_found"})
         origin = self.headers.get("Origin", "")
@@ -641,43 +700,53 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:  # noqa: BLE001
             return self._send(400, {"ok": False, "error": "bad_request"})
         email = str(data.get("email") or "").strip()
-        if email and not EMAIL_RE.match(email):
+        if not EMAIL_RE.fullmatch(email) or len(email) > 254:
             return self._send(400, {"ok": False, "error": "bad_email"})
-        order_id = str(uuid.uuid4())
-        code, response = create_payment(order_id, email or None)
-        url = ((response or {}).get("confirmation") or {}).get("confirmation_url")
-        if code == 200 and url:
-            payment_id = str((response or {}).get("id") or "")
-            with _lock:
-                data_store = load_orders_unlocked()
-                data_store["orders"][order_id] = {
-                    "order_id": order_id,
-                    "payment_id": payment_id,
-                    "email": email,
-                    "status": "pending",
-                    "amount": PRODUCT["price"],
-                    "currency": PRODUCT.get("currency", "RUB"),
-                    "product": PRODUCT["id"],
-                    "created_at": now_iso(),
-                    "download_token": secrets.token_urlsafe(32),
-                    "downloads": 0,
-                    "last_checked_at": 0,
-                }
-                save_orders_unlocked()
-            return self._send(200, {
-                "ok": True,
-                "order_id": order_id,
-                "confirmation_url": url,
-                "status_url": "%s/fonts/order/%s" % (PUBLIC_API, order_id),
-                "price": PRODUCT["price"],
-                "currency": PRODUCT.get("currency", "RUB"),
-            })
-        if code == 400 and not email and "receipt" in json.dumps(response, ensure_ascii=False).lower():
-            return self._send(422, {"ok": False, "error": "receipt_required"})
-        print("yookassa error %s: %s %s" % (code, (response or {}).get("code"), (response or {}).get("parameter")), flush=True)
-        return self._send(502, {"ok": False, "error": "payment_failed"})
+        try:
+            attempt = str(uuid.UUID(str(data.get("attempt") or uuid.uuid4())))
+        except ValueError:
+            return self._send(400, {"ok": False, "error": "bad_attempt"})
+        try:
+            with _creation_lock:
+                row = DB.get(attempt, "attempt")
+                if not row:
+                    if data.get("version") and data["version"] != PRODUCT["version"]:
+                        return self._send(409, {"ok": False, "error": "catalog_changed"})
+                    row = DB.reserve({
+                        "order_id": str(uuid.uuid4()), "attempt": attempt, "email": email,
+                        "status": "creating", "started": time.time(), "created_at": now_iso(),
+                        "amount": PRODUCT["price"], "currency": PRODUCT["currency"],
+                        "product": PRODUCT["id"], "snapshot": PRODUCT,
+                        "download_token": secrets.token_urlsafe(32),
+                        "downloads": 0, "last_checked_at": 0,
+                    })
+                if row["email"] != email:
+                    return self._send(409, {"ok": False, "error": "attempt_mismatch"})
+                if row["status"] == "creating":
+                    if time.time() - row["started"] >= 23 * 3600:
+                        return self._send(409, {"ok": False, "error": "attempt_expired"})
+                    code, response = create_payment(row)
+                    url = (response.get("confirmation") or {}).get("confirmation_url")
+                    if code != 200 or not url or not response.get("id"):
+                        if code == 400:
+                            DB.update(row["order_id"], status="canceled")
+                            return self._send(400, {"ok": False, "error": "payment_rejected"})
+                        return self._send(502, {"ok": False, "error": "payment_failed"})
+                    row = DB.update(row["order_id"], payment_id=response["id"],
+                                    confirmation_url=url, status="pending")
+        except Exception as exc:
+            logging.warning("checkout failed: %s", type(exc).__name__)
+            return self._send(503, {"ok": False, "error": "payment_unavailable"})
+        return self._send(200, {
+            "ok": True, "order_id": row["order_id"], "status": row["status"],
+            "confirmation_url": row.get("confirmation_url"),
+            "status_url": "%s/fonts/order/%s" % (PUBLIC_API, row["order_id"]),
+            "price": row["amount"], "currency": row["currency"],
+        })
 
 
 if __name__ == "__main__":
     print("fonts-shop listening on %s:%s" % (HOST, PORT), flush=True)
-    ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
+    server = ThreadingHTTPServer((HOST, PORT), Handler)
+    threading.Thread(target=worker, daemon=True).start()
+    server.serve_forever()

@@ -515,6 +515,7 @@ function App() {
 
     return () => {
       cancelled = true;
+      blogFetchStartedRef.current = false;
     };
   }, [needBlog, studioEnabled]);
 
@@ -650,7 +651,8 @@ function App() {
 
     // Студия инструментов сама управляет своим URL (/tools, /tools/:slug) —
     // не даём общему синхронизатору перетереть путь на голый /tools.
-    if (activeSection === 'tools') {
+    if (activeSection === 'tools' || (activeSection === 'fonts' &&
+        /[?&](order|paid)=/.test(window.location.search))) {
       return;
     }
 
@@ -800,8 +802,8 @@ function App() {
         ? `Авторские шрифты Vetor — купить кириллические шрифты${suffix}`
         : `Vetor typefaces — buy Cyrillic fonts${suffix}`;
       description = language === 'ru'
-        ? 'Авторские шрифты Vetor с поддержкой кириллицы — для заголовков, обложек и брендинга. Архив со шрифтами и персональной лицензией — 850 ₽, оплата на сайте через ЮKassa.'
-        : 'Vetor original Cyrillic typefaces for headlines, covers, and branding. Archive with fonts and a personal license — 850 ₽, pay online via YooKassa.';
+        ? 'Авторские шрифты Vetor с поддержкой кириллицы — для заголовков, обложек и брендинга. Архив со шрифтами и персональной лицензией. Оплата через ЮKassa.'
+        : 'Vetor original Cyrillic typefaces for headlines, covers, and branding. Archive with fonts and a personal license. Pay online via YooKassa.';
     } else if (activeSection === 'about') {
       title = language === 'ru'
         ? `О студии — дизайнер Кирилл Шелудько, Краснодар${suffix}`
@@ -2154,6 +2156,8 @@ function App() {
       />
 
       <PriceModal
+        telegram={siteConfig.contacts?.telegramUrl}
+        categories={priceCategories}
         isOpen={isPriceOpen}
         language={language}
         pricing={pricing}
@@ -2164,6 +2168,7 @@ function App() {
 
       {activePriceCategory && (
         <PriceCategoryModal
+          telegram={siteConfig.contacts?.telegramUrl}
           category={activePriceCategory}
           language={language}
           contactUrl={pricing.contact?.url || siteConfig.contacts?.telegramUrl}
