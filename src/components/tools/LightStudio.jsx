@@ -20,6 +20,6 @@ export default function LightStudio({ language }) {
   return <div className="vt-light">
     <iframe ref={ref} title={language === 'en' ? 'Light studio' : 'Студия света'} sandbox="allow-scripts allow-downloads" allowFullScreen
       style={{ display:'block', border:0, width:'100%', height:'clamp(620px,82dvh,1000px)', borderRadius:16 }}
-      src={withBase('/tools/light-studio.html')} />
+      src={withBase('/tools/radiant-view.html')} />
   </div>;
 }
