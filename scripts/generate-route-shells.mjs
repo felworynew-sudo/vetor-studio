@@ -466,7 +466,7 @@ function collectMeta(lang, { videos, music, blog, gallery, tags, tools = [], abs
       item[t(lang, 'ruDescription', 'enDescription')] || item.ruDescription || item.description
         || t(lang, `Дизайн-работа студии Vetor: ${name}.`, `Design work by Vetor studio: ${name}.`),
     );
-    const imgSrc = item.image || item.cover || item.images?.[0]?.src || item.thumbnail;
+    const imgSrc = item.image || item.cover || item.images?.[0]?.src || item.card?.front || item.thumbnail;
     const jsonld = [{
       '@context': 'https://schema.org',
       '@type': 'ImageObject',
@@ -552,6 +552,7 @@ function buildBreadcrumb(logicalPath, lang, langUrl, heading, musicWork = false)
 }
 
 async function main() {
+  const priceCategories = await readJson('priceCategories.json', []);
   const prices = await readJson('pricing.json', { thumbnailSegments: [], services: [], channelPackages: [] });
   const [siteConfig, tags, videos, music, blog, gallery, toolsData] = await Promise.all([
     readJson('siteConfig.json', {}),
@@ -754,6 +755,26 @@ async function main() {
         '<li><a href="' + withLang('/work/' + encodeURIComponent(row.id)) + '">' +
         escText([row[lang + 'Title'] || row.ruTitle, isCovers ? row.artistName : row.channelName].filter(Boolean).join(' · ')) +
         '</a></li>').join('') + '</ul>';
+    }
+    if (logicalPath === '/price') {
+      const service = asArray(priceCategories).find(row => row.id === 'training');
+      if (service) {
+        extraHtml += '<h2 id="training">' + escText(service[lang + 'Title']) + '</h2><p>'
+          + escText(service.detail[lang + 'Description']) + '</p><ul>' + asArray(service.detail.rows)
+            .map(row => '<li>' + escText(row[lang + 'Name'] + ' — ' + (lang === 'en' ? row.enPrice : row.price)) + '</li>').join('')
+          + '</ul><a href="' + withLang('/design/item/case-wowmyeyes') + '">WOW My Eyes</a>';
+      }
+    }
+    if (logicalPath === '/design/item/case-wowmyeyes') {
+      const project = asArray(gallery).find(entry => entry.id === 'case-wowmyeyes');
+      extraHtml = asArray(project?.blocks).map(block => {
+        if (block.type !== 'text') return '';
+        const tag = block.size === 'hero' ? 'h2' : 'p';
+        const copy = escText(block[lang + 'Text'] || '');
+        const href = block.linkUrl === '/price#training' ? withLang(block.linkUrl) : block.linkUrl;
+        const link = href && (/^https:\/\//.test(href) || href === withLang('/price#training'));
+        return '<' + tag + '>' + (link ? '<a href="' + escText(href) + '">' + copy + '</a>' : copy) + '</' + tag + '>';
+      }).join('');
     }
     if (logicalPath === '/plugins') {
       extraHtml = '<ul>' + asArray(siteConfig.softwareCards).map(card => {

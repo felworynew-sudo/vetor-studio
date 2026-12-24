@@ -104,7 +104,8 @@ function PriceCategoriesPage({
           const subtitle = category[subtitleKey] || category.ruSubtitle || '';
           const style = category.accentColor ? { '--price-cat-accent': category.accentColor } : undefined;
           const isContact = category.kind === 'contact';
-          const fromText = categoryFromText(category, pricing, language);
+          const fromText = categoryFromText(category, pricing, language)
+            || (category.id === 'training' ? (language === 'ru' ? 'По запросу' : 'On request') : '');
 
           if (isContact) {
             return (
@@ -138,6 +139,7 @@ function PriceCategoriesPage({
             <div
               key={category.id}
               className="price-cat-card"
+              id={category.id === 'training' ? 'training' : undefined}
               role="button"
               tabIndex={0}
               style={style}

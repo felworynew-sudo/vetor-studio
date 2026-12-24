@@ -182,6 +182,48 @@
     }
   },
   {
+    "id": "training",
+    "kind": "generic",
+    "ruTitle": "Обучение нейросетей",
+    "enTitle": "Neural network training",
+    "ruSubtitle": "Классификация и анализ изображений",
+    "enSubtitle": "Image classification and analysis",
+    "image": "/price/training.webp",
+    "accentColor": "#a89dff",
+    "detail": {
+      "ruDescription": "Обучаем модели на ваших примерах и проверяем их на новых изображениях. Стоимость и сроки рассчитаем после знакомства с задачей и данными.",
+      "enDescription": "We train models on your examples and test them on unseen images. We estimate the cost and timing after reviewing your task and data.",
+      "rows": [
+        {
+          "ruName": "Классификация изображений",
+          "ruDescription": "Распределять снимки по категориям. Например, сортировать фотографии для каталога.",
+          "enName": "Image classification",
+          "enDescription": "Sort images into categories, for example to organise a product catalogue.",
+          "price": "по запросу",
+          "enPrice": "On request"
+        },
+        {
+          "ruName": "Поиск деталей на снимке",
+          "ruDescription": "Находить объекты и выделять нужные области на фотографии.",
+          "enName": "Object detection and segmentation",
+          "enDescription": "Find objects and outline regions of interest in a photo.",
+          "price": "по запросу",
+          "enPrice": "On request"
+        },
+        {
+          "ruName": "Обучение и интеграция",
+          "ruDescription": "Подготовить данные, обучить модель и подключить её к вашему сайту или приложению.",
+          "enName": "Training and integration",
+          "enDescription": "Prepare the data, train a model and connect it to your site or application.",
+          "price": "по запросу",
+          "enPrice": "On request"
+        }
+      ],
+      "ruNote": "Для первой оценки расскажите, что получает модель на входе, какой результат нужен и сколько примеров уже есть.",
+      "enNote": "For a first estimate, tell us the input, the expected output and how many examples you have."
+    }
+  },
+  {
     "id": "contact",
     "kind": "contact",
     "ruTitle": "Не нашли то, что искали?",

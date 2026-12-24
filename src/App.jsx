@@ -472,8 +472,21 @@ function App() {
   const [homeCards, setHomeCards] = useState(loadHomeCards);
   const [softwareCards, setSoftwareCards] = useState(loadSoftwareCards);
   const [fonts, setFonts] = useState(() => loadEditableData('portfolio-fonts-json', initialFonts));
-  const [priceCategories, setPriceCategories] = useState(() => loadEditableData('portfolio-price-categories', initialPriceCategories));
-  const [activePriceCategory, setActivePriceCategory] = useState(null);
+  const [priceCategories, setPriceCategories] = useState(() => {
+    const current = loadEditableData('portfolio-price-categories-v2', null);
+    if (Array.isArray(current)) return current;
+    const saved = loadEditableData('portfolio-price-categories', initialPriceCategories);
+    const training = initialPriceCategories.find(row => row.id === 'training');
+    if (!training || saved.some(row => row.id === training.id)) return saved;
+    const next = [...saved];
+    const contact = next.findIndex(row => row.kind === 'contact');
+    next.splice(contact < 0 ? next.length : contact, 0, training);
+    return next;
+  });
+  const [activePriceCategory, setActivePriceCategory] = useState(() => {
+    if (typeof window === 'undefined' || routeState.section !== 'price' || window.location.hash !== '#training') return null;
+    return priceCategories.find(row => row.id === 'training') || null;
+  });
   const [activePlugin, setActivePlugin] = useState(routeState.pluginId || '');
   const [formEditorTarget, setFormEditorTarget] = useState(null);
   const [pageCopy, setPageCopy] = useState(() => loadEditableData('portfolio-page-copy', initialPageCopy));
@@ -1275,7 +1288,7 @@ function App() {
   }
 
   function handleSavePriceCategories(nextCategories) {
-    saveEditableData('portfolio-price-categories', nextCategories);
+    saveEditableData('portfolio-price-categories-v2', nextCategories);
     setPriceCategories(nextCategories);
   }
 
@@ -1409,7 +1422,7 @@ function App() {
       onSave: (next) => {
         setPriceCategories((current) => {
           const updated = upsertById(current, next, 'id');
-          saveEditableData('portfolio-price-categories', updated);
+          saveEditableData('portfolio-price-categories-v2', updated);
           return updated;
         });
       },
@@ -1420,7 +1433,7 @@ function App() {
     if (!window.confirm(`Удалить категорию "${category.ruTitle || category.id}"?`)) return;
     setPriceCategories((current) => {
       const updated = current.filter((c) => c.id !== category.id);
-      saveEditableData('portfolio-price-categories', updated);
+      saveEditableData('portfolio-price-categories-v2', updated);
       return updated;
     });
   }
@@ -2259,7 +2272,12 @@ function App() {
           contactUrl={pricing.contact?.url || siteConfig.contacts?.telegramUrl}
           studioEnabled={studioEnabled}
           onEdit={() => openPriceCategoryEditor(activePriceCategory)}
-          onClose={() => setActivePriceCategory(null)}
+          onClose={() => {
+            if (activePriceCategory.id === 'training' && window.location.hash === '#training') {
+              window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+            }
+            setActivePriceCategory(null);
+          }}
         />
       )}
 

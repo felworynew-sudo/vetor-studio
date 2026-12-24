@@ -77,7 +77,7 @@ function PriceCategoryModal({ telegram, category, language, contactUrl, studioEn
                       <span>{row[nameKey] || row.ruName}</span>
                       {row[descKey] || row.ruDescription ? <p>{row[descKey] || row.ruDescription}</p> : null}
                     </div>
-                    <QuotePrice telegram={telegram} language={language} name={row[nameKey] || row.ruName} price={row.price} />
+                    <QuotePrice telegram={telegram} language={language} name={row[nameKey] || row.ruName} price={language === 'en' ? (row.enPrice || row.price) : row.price} />
                   </div>
                 ))}
               </div>

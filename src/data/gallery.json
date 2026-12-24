@@ -115,20 +115,20 @@
     "id": "case-wowmyeyes",
     "designCategory": "large-projects",
     "featured": true,
-    "ruTitle": "Wow my eyes: студия, которая делает украшения, картины и фотографии из твоей радужки",
-    "ruKeywords": "wow my eyes, вау май айз, украшения из радужки глаза, картины из радужки, бренд украшений, фирменный стиль ювелирного бренда, кейс брендинга",
-    "enKeywords": "wow my eyes, iris jewelry brand, iris art, jewelry brand identity, branding case study",
-    "enTitle": "",
-    "ruDescription": "Фотобокс, дизайн-система, ИИ-агент с характером и CRM — из чего собрана студия, превращающая макро-снимок радужки в украшение, картину или светильник.",
-    "enDescription": "",
-    "cover": "/cases/wowmyeyes/cover.jpg",
+    "ruTitle": "WOW My Eyes — от снимка радужки до готового украшения",
+    "ruKeywords": "WOW My Eyes, Вау Май Айз, макротека, фото радужки, фирменный стиль студии, дизайн платформы, обучение нейросетей, компьютерное зрение",
+    "enKeywords": "WOW My Eyes, iris photography, branding case study, iris atlas, studio platform, computer vision, neural network training",
+    "enTitle": "WOW My Eyes — from an iris photograph to a piece of jewellery",
+    "ruDescription": "Как мы связали фирменный стиль, сайт, Макротеку и рабочую платформу студии макросъёмки. И чему научили нейросети на снимках радужек.",
+    "enDescription": "A new identity, website, interactive iris atlas and team platform for a macro photography studio, with custom neural networks for iris images.",
+    "cover": "/cases/wowmyeyes/atelier/hero.webp",
     "images": [],
     "blocks": [
       {
-        "id": "wme-b1",
+        "id": "wme-1",
         "type": "text",
-        "ruText": "Всё начинается с одного макро-кадра. Мы снимаем радужку глаза — тот самый неповторимый узор, который есть только у тебя, — и превращаем его в интерьерную картину, акриловый светильник, ювелирное украшение или просто фотографию на память. У этой идеи оказалась неожиданно большая техническая начинка: собственный фотобокс для съёмки, дизайн-система, сайт, ИИ-агент с характером и CRM. Ниже — из чего это всё собрано.",
-        "enText": "",
+        "ruText": "У кольца и большой картины из одной фотографии разный масштаб. На кольце хочется сохранить тонкую золотистую полоску у зрачка. На холсте видны даже отдельные волокна. Поэтому работу над проектом мы начали с самого кадра.",
+        "enText": "A ring and a large print can start from the same photograph. On a ring, a fine gold band around the pupil needs to stand out. On canvas, even individual fibres are visible. We started with the photograph.",
         "size": "body",
         "bold": false,
         "italic": false,
@@ -137,22 +137,10 @@
         "linkStyle": "text"
       },
       {
-        "id": "wme-b2",
+        "id": "wme-2",
         "type": "text",
-        "ruText": "Фотобокс: как мы снимаем твою радужку",
-        "enText": "",
-        "size": "hero",
-        "bold": true,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b3",
-        "type": "text",
-        "ruText": "Обычная камера не подберётся к глазу клиента так, чтобы получить чёткий, детализированный макро-кадр — свету и оптике нужна точная геометрия. Поэтому мы разработали собственный фотобокс: конструкцию, которая фиксирует свет, положение камеры и глаза клиента так, чтобы за один подход получить снимок, из которого потом можно печатать картину, светильник или делать украшение.",
-        "enText": "",
+        "ruText": "Для съёмки мы разработали собственный фотобокс. Он помогает выставить свет и получить резкий макроснимок. Дальше дизайнер готовит рисунок под конкретную форму и материал.",
+        "enText": "We built a dedicated photo booth to control lighting and capture a sharp macro image. A designer then adapts the photograph to the shape and material of each piece.",
         "size": "body",
         "bold": false,
         "italic": false,
@@ -161,48 +149,64 @@
         "linkStyle": "text"
       },
       {
-        "id": "wme-b4",
+        "id": "wme-3",
         "type": "carousel",
+        "presentation": "products",
         "images": [
-          {
-            "src": "/cases/wowmyeyes/product-canvas.jpg",
-            "ratio": "wide",
-            "ruAlt": "",
-            "enAlt": ""
-          },
-          {
-            "src": "/cases/wowmyeyes/product-acryl.jpg",
-            "ratio": "wide",
-            "ruAlt": "",
-            "enAlt": ""
-          },
           {
             "src": "/cases/wowmyeyes/product-pendant.jpg",
             "ratio": "wide",
-            "ruAlt": "",
-            "enAlt": ""
+            "ruAlt": "Кулон с фотографией радужки",
+            "enAlt": "Iris pendant",
+            "ruLabel": "",
+            "enLabel": "",
+            "href": ""
           },
           {
             "src": "/cases/wowmyeyes/product-rings.jpg",
             "ratio": "wide",
-            "ruAlt": "",
-            "enAlt": ""
+            "ruAlt": "Кольца с разными радужками",
+            "enAlt": "A pair of iris rings",
+            "ruLabel": "",
+            "enLabel": "",
+            "href": ""
+          },
+          {
+            "src": "/cases/wowmyeyes/product-canvas.jpg",
+            "ratio": "wide",
+            "ruAlt": "Печать на холсте",
+            "enAlt": "Canvas print",
+            "ruLabel": "",
+            "enLabel": "",
+            "href": ""
+          },
+          {
+            "src": "/cases/wowmyeyes/product-acryl.jpg",
+            "ratio": "wide",
+            "ruAlt": "Акриловый светильник",
+            "enAlt": "Acrylic light",
+            "ruLabel": "",
+            "enLabel": "",
+            "href": ""
           },
           {
             "src": "/cases/wowmyeyes/product-polaroid.jpg",
             "ratio": "wide",
-            "ruAlt": "",
-            "enAlt": ""
+            "ruAlt": "Карточка с отпечатком радужки",
+            "enAlt": "Iris photo card",
+            "ruLabel": "",
+            "enLabel": "",
+            "href": ""
           }
         ],
-        "ruCaption": "Из одного кадра радужки — картина, акриловый светильник, кулон, кольцо или фото на память.",
+        "ruCaption": "",
         "enCaption": ""
       },
       {
-        "id": "wme-b5",
+        "id": "wme-4",
         "type": "text",
-        "ruText": "Лицо бренда: то, что отращивали трижды",
-        "enText": "",
+        "ruText": "Глаз, который смотрит в ответ",
+        "enText": "An eye that looks back",
         "size": "hero",
         "bold": true,
         "italic": false,
@@ -211,10 +215,10 @@
         "linkStyle": "text"
       },
       {
-        "id": "wme-b6",
+        "id": "wme-5",
         "type": "text",
-        "ruText": "Логотип переделывался три раза — и каждый раз не потому, что предыдущий был плох, а потому что студия росла и старое лицо переставало ей подходить. Вокруг логотипа выросла целая система: фирменный шрифт, брендбук, прайсбук, упаковка, визитки, тейбл-тенты, листовки и рекламные промо-материалы — всё в одном визуальном языке.",
-        "enText": "",
+        "ruText": "В слове WOW глаз занимает место буквы O. Под ним по дуге идёт подпись My eyes. На вывеске читается всё название, а в маленькой иконке остаётся один глаз с лучами. В цифровой версии зрачок следит за курсором, а по нажатию глаз моргает.",
+        "enText": "An eye replaces the O in WOW, with My eyes curved underneath. The entire name appears on a shop sign, while the eye and rays fit a small icon. The digital eye follows the pointer and blinks on tap.",
         "size": "body",
         "bold": false,
         "italic": false,
@@ -223,142 +227,17 @@
         "linkStyle": "text"
       },
       {
-        "id": "wme-b7",
-        "type": "carousel",
-        "images": [
-          {
-            "src": "/cases/wowmyeyes/logo-v1.jpg",
-            "ratio": "wide",
-            "ruAlt": "",
-            "enAlt": ""
-          },
-          {
-            "src": "/cases/wowmyeyes/logo-v2.jpg",
-            "ratio": "wide",
-            "ruAlt": "",
-            "enAlt": ""
-          },
-          {
-            "src": "/cases/wowmyeyes/logo-v3.jpg",
-            "ratio": "wide",
-            "ruAlt": "",
-            "enAlt": ""
-          }
-        ],
-        "ruCaption": "Эволюция логотипа: от ARTEYES до WOW My eyes.",
-        "enCaption": ""
-      },
-      {
-        "id": "wme-b8",
-        "type": "cards-flip",
-        "ruCaption": "Визитки в едином стиле.",
-        "enCaption": "",
-        "ruHint": "Наведите на визитку — она перевернётся. На телефоне нажмите.",
-        "enHint": "",
-        "cards": [
-          {
-            "front": "/cases/wowmyeyes/card-front.jpg",
-            "back": "/cases/wowmyeyes/card-back.jpg",
-            "ruAlt": "Визитка WOW My eyes",
-            "enAlt": ""
-          }
-        ]
-      },
-      {
-        "id": "wme-b9",
-        "type": "carousel",
-        "images": [
-          {
-            "src": "/cases/wowmyeyes/brand-hoodie.jpg",
-            "ratio": "wide",
-            "ruAlt": "",
-            "enAlt": ""
-          },
-          {
-            "src": "/cases/wowmyeyes/brand-bag.jpg",
-            "ratio": "wide",
-            "ruAlt": "",
-            "enAlt": ""
-          },
-          {
-            "src": "/cases/wowmyeyes/brand-lightbox.jpg",
-            "ratio": "wide",
-            "ruAlt": "",
-            "enAlt": ""
-          },
-          {
-            "src": "/cases/wowmyeyes/brand-booklet.jpg",
-            "ratio": "wide",
-            "ruAlt": "",
-            "enAlt": ""
-          },
-          {
-            "src": "/cases/wowmyeyes/brand-promo.jpg",
-            "ratio": "wide",
-            "ruAlt": "",
-            "enAlt": ""
-          }
-        ],
-        "ruCaption": "Фирменный стиль на носителях: мерч, упаковка, вывеска, полиграфия и промо.",
-        "enCaption": ""
-      },
-      {
-        "id": "wme-b10",
-        "type": "text",
-        "ruText": "Отдельно для студии разработаны фирменный шрифт и фирменный стикерпак — набор стикеров с маскотом для соцсетей, чатов и оформления контента.",
-        "enText": "",
-        "size": "body",
-        "bold": false,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b11",
-        "type": "image",
-        "src": "/cases/wowmyeyes/stickerpack.jpg",
-        "ratio": "wide",
-        "ruCaption": "Фирменный стикерпак WOW My eyes с маскотом Брунгильдой.",
-        "enCaption": ""
-      },
-      {
-        "id": "wow-livelogo-1",
-        "type": "text",
-        "ruText": "Живой логотип",
-        "enText": "",
-        "size": "body",
-        "bold": true,
-        "italic": false,
-        "accent": true,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wow-livelogo-2",
-        "type": "text",
-        "ruText": "Логотип WOW my eyes — не просто картинка: глаз в нём следит за курсором и моргает. Один небольшой скрипт оживляет знак на любой странице, сохраняя его размеры и цвет. Наведи на шапку ниже и подвигай мышкой.",
-        "enText": "",
-        "size": "body",
-        "bold": false,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wow-livelogo-3",
+        "id": "wme-motion",
         "type": "site-preview",
         "src": "/cases/wowmyeyes/header/index.html",
-        "ruNote": "Живая шапка: глаз следит за курсором и моргает. Это превью для портфолио — на боевом сайте наполнение может отличаться.",
-        "enNote": "",
-        "ruCaption": ""
+        "ruNote": "Нажмите на логотип, чтобы он моргнул. Под ним можно сменить фон.",
+        "enNote": "Tap the logo to make it blink. Change the background below."
       },
       {
-        "id": "wme-b12",
+        "id": "wme-6",
         "type": "text",
-        "ruText": "Маскот Брунгильда",
-        "enText": "",
+        "ruText": "Сапфир, золото и свет",
+        "enText": "Sapphire, gold and light",
         "size": "hero",
         "bold": true,
         "italic": false,
@@ -367,10 +246,10 @@
         "linkStyle": "text"
       },
       {
-        "id": "wme-b13",
+        "id": "wme-7",
         "type": "text",
-        "ruText": "Маскот студии — Брунгильда, девочка-глазик в красном платье. Она существует и как 3D-персонаж (стикеры, аватары, оформление), и как ИИ-агент — про её цифровую версию расскажем чуть ниже.",
-        "enText": "",
+        "ruText": "В Brand OS мы собрали варианты знака, фирменный шрифт, цвета и правила движения. Для упаковки взяли тёмно-синий фон и тёплое золото. На визитке крупно показали саму радужку, чтобы ещё до перехода на сайт было видно, что снимает студия.",
+        "enText": "Brand OS brings the logo variants, custom typeface, colours and motion together. The packaging pairs deep blue with warm gold. A close-up iris on the card shows what the studio photographs before anyone visits the website.",
         "size": "body",
         "bold": false,
         "italic": false,
@@ -379,272 +258,387 @@
         "linkStyle": "text"
       },
       {
-        "id": "wme-b14",
+        "id": "wme-8",
+        "type": "image",
+        "src": "/cases/wowmyeyes/atelier/packaging.webp",
+        "ruAlt": "Пакет, футляр для украшения и коробка WOW My Eyes",
+        "enAlt": "WOW My Eyes bag, jewellery case and box",
+        "ruCaption": "3D-макет упаковки. На узкой ленте коробки остался только знак.",
+        "enCaption": "Packaging in 3D. Only the eye appears on the narrow sleeve."
+      },
+      {
+        "id": "wme-9",
         "type": "carousel",
+        "presentation": "grid",
         "images": [
           {
-            "src": "/cases/wowmyeyes/mascot.jpg",
+            "src": "/cases/wowmyeyes/atelier/sign.webp",
             "ratio": "wide",
-            "ruAlt": "",
-            "enAlt": ""
+            "ruAlt": "Световая вывеска",
+            "enAlt": "Illuminated sign",
+            "ruLabel": "",
+            "enLabel": "",
+            "href": ""
           },
+          {
+            "src": "/cases/wowmyeyes/atelier/paperpack.webp",
+            "ratio": "wide",
+            "ruAlt": "Печатные материалы",
+            "enAlt": "Printed stationery",
+            "ruLabel": "",
+            "enLabel": "",
+            "href": ""
+          },
+          {
+            "src": "/cases/wowmyeyes/atelier/hoodie.webp",
+            "ratio": "wide",
+            "ruAlt": "Худи студии",
+            "enAlt": "Studio hoodie",
+            "ruLabel": "",
+            "enLabel": "",
+            "href": ""
+          },
+          {
+            "src": "/cases/wowmyeyes/atelier/gift-print.webp",
+            "ratio": "wide",
+            "ruAlt": "Подарочный сертификат",
+            "enAlt": "Gift certificate",
+            "ruLabel": "",
+            "enLabel": "",
+            "href": ""
+          }
+        ],
+        "ruCaption": "Макеты вывески, полиграфии, мерча и подарочного сертификата.",
+        "enCaption": "Signage, stationery, merchandise and gift certificate mockups."
+      },
+      {
+        "id": "wme-10",
+        "type": "cards-flip",
+        "cards": [
+          {
+            "front": "/cases/wowmyeyes/atelier/visit-front.webp",
+            "back": "/cases/wowmyeyes/atelier/visit-back.webp",
+            "ruAlt": "Визитка WOW My Eyes",
+            "enAlt": "WOW My Eyes business card"
+          }
+        ],
+        "ruCaption": "",
+        "enCaption": ""
+      },
+      {
+        "id": "wme-11",
+        "type": "text",
+        "ruText": "Сайт и Макротека",
+        "enText": "The website and the iris atlas",
+        "size": "hero",
+        "bold": true,
+        "italic": false,
+        "accent": false,
+        "linkUrl": "",
+        "linkStyle": "text"
+      },
+      {
+        "id": "wme-12",
+        "type": "text",
+        "ruText": "На сайте можно выбрать студию, посмотреть цены и записаться на съёмку. А чтобы ответить на вопрос «Как будут выглядеть мои глаза при таком увеличении?», мы собрали Макротеку.",
+        "enText": "Visitors can find a studio, check prices and book a session. The atlas helps answer a question people ask before they visit. What will my eye colour look like at this scale?",
+        "size": "body",
+        "bold": false,
+        "italic": false,
+        "accent": false,
+        "linkUrl": "",
+        "linkStyle": "text"
+      },
+      {
+        "id": "wme-13",
+        "type": "carousel",
+        "presentation": "switch",
+        "images": [
+          {
+            "src": "/cases/wowmyeyes/atelier/web.webp",
+            "ratio": "wide",
+            "ruAlt": "Главная страница WOW My Eyes с макрофотографией и записью на съёмку",
+            "enAlt": "The studio homepage with a macro image and a booking link",
+            "ruLabel": "Главная",
+            "enLabel": "Home",
+            "href": "https://wow-my-eyes.ru/"
+          },
+          {
+            "src": "/cases/wowmyeyes/atelier/atlas-public.webp",
+            "ratio": "wide",
+            "ruAlt": "Макротека с радужками разных оттенков",
+            "enAlt": "The atlas with irises in different colours",
+            "ruLabel": "Макротека",
+            "enLabel": "Iris atlas",
+            "href": "https://wow-my-eyes.ru/atlas"
+          },
+          {
+            "src": "/cases/wowmyeyes/atelier/map.webp",
+            "ratio": "wide",
+            "ruAlt": "Объёмная карта опубликованных снимков радужек",
+            "enAlt": "3D map of published iris photographs",
+            "ruLabel": "Звёздная карта",
+            "enLabel": "Star map",
+            "href": "https://wow-my-eyes.ru/atlas"
+          }
+        ],
+        "ruCaption": "",
+        "enCaption": ""
+      },
+      {
+        "id": "wme-14",
+        "type": "text",
+        "ruText": "Макротека — атлас опубликованных снимков. В плитке удобно сравнивать оттенки и рисунки соседних радужек. В режиме «Звёздная карта» те же фотографии становятся точками в трёхмерном пространстве. Можно выбрать одну и рассмотреть её крупнее.",
+        "enText": "The atlas collects published iris photographs. The grid makes it easy to compare colours and patterns side by side. Switch to the 3D star map and each photograph becomes a point in space that you can explore up close.",
+        "size": "body",
+        "bold": false,
+        "italic": false,
+        "accent": false,
+        "linkUrl": "",
+        "linkStyle": "text"
+      },
+      {
+        "id": "wme-15",
+        "type": "text",
+        "ruText": "Открыть Макротеку ↗",
+        "enText": "Explore the atlas ↗",
+        "size": "body",
+        "bold": false,
+        "italic": false,
+        "accent": false,
+        "linkUrl": "https://wow-my-eyes.ru/atlas",
+        "linkStyle": "button"
+      },
+      {
+        "id": "wme-16",
+        "type": "text",
+        "ruText": "Один заказ с двух сторон",
+        "enText": "Two views of one order",
+        "size": "hero",
+        "bold": true,
+        "italic": false,
+        "accent": false,
+        "linkUrl": "",
+        "linkStyle": "text"
+      },
+      {
+        "id": "wme-17",
+        "type": "text",
+        "ruText": "Клиенту нужно увидеть будущую работу и понять, когда её забрать. В конфигураторе он выбирает материал и размер, а в личной галерее видит, какой этап уже пройден. На планшетах в студиях можно самостоятельно посмотреть варианты, пока идёт съёмка.",
+        "enText": "Clients want to see the finished piece and know when to collect it. They can choose a size and material in the configurator and follow the order through their private gallery. In-store tablets let visitors browse options while they wait.",
+        "size": "body",
+        "bold": false,
+        "italic": false,
+        "accent": false,
+        "linkUrl": "",
+        "linkStyle": "text"
+      },
+      {
+        "id": "wme-18",
+        "type": "carousel",
+        "presentation": "switch",
+        "images": [
+          {
+            "src": "/cases/wowmyeyes/atelier/ui-atelier.webp",
+            "ratio": "wide",
+            "ruAlt": "Выбор материала и размера с предварительным просмотром",
+            "enAlt": "Choosing the size and material with a live preview",
+            "ruLabel": "Конфигуратор",
+            "enLabel": "Configurator",
+            "href": ""
+          },
+          {
+            "src": "/cases/wowmyeyes/atelier/ui-booking.webp",
+            "ratio": "wide",
+            "ruAlt": "Выбор студии и времени съёмки",
+            "enAlt": "Selecting a studio and time",
+            "ruLabel": "Запись",
+            "enLabel": "Booking",
+            "href": ""
+          },
+          {
+            "src": "/cases/wowmyeyes/atelier/ui-order.webp",
+            "ratio": "wide",
+            "ruAlt": "Статус ретуши и готовности заказа в личной галерее",
+            "enAlt": "The retouching and collection stages of an order",
+            "ruLabel": "Мой заказ",
+            "enLabel": "My order",
+            "href": ""
+          },
+          {
+            "src": "/cases/wowmyeyes/atelier/ui-gift.webp",
+            "ratio": "wide",
+            "ruAlt": "Настройка подарочного сертификата",
+            "enAlt": "Personalising a gift certificate",
+            "ruLabel": "Подарок",
+            "enLabel": "Gift",
+            "href": ""
+          }
+        ],
+        "ruCaption": "Клиентская часть платформы. На экранах показаны демонстрационные заказы и цены.",
+        "enCaption": "Client interface. All orders and prices shown here are examples."
+      },
+      {
+        "id": "wme-19",
+        "type": "text",
+        "ruText": "Для команды важны другие детали. В рабочей панели сотрудник видит, какой отчёт требует проверки, и может открыть его прямо из очереди. В аналитике выбор филиала и даты меняет сводку и детализацию за день.",
+        "enText": "The team needs a different view. Staff can open a flagged report directly from their review queue. In analytics, choosing a branch and date updates both the summary and the daily breakdown.",
+        "size": "body",
+        "bold": false,
+        "italic": false,
+        "accent": false,
+        "linkUrl": "",
+        "linkStyle": "text"
+      },
+      {
+        "id": "wme-20",
+        "type": "carousel",
+        "presentation": "switch",
+        "images": [
+          {
+            "src": "/cases/wowmyeyes/atelier/ui-monitor.webp",
+            "ratio": "wide",
+            "ruAlt": "Очередь проверок с пояснением для сотрудника",
+            "enAlt": "A review queue with an explanation for staff",
+            "ruLabel": "Проверки",
+            "enLabel": "Reviews",
+            "href": ""
+          },
+          {
+            "src": "/cases/wowmyeyes/atelier/ui-analytics.webp",
+            "ratio": "wide",
+            "ruAlt": "Аналитика по филиалу и выбранному дню",
+            "enAlt": "Branch analytics for a selected day",
+            "ruLabel": "Аналитика",
+            "enLabel": "Analytics",
+            "href": ""
+          },
+          {
+            "src": "/cases/wowmyeyes/atelier/ui-agent.webp",
+            "ratio": "wide",
+            "ruAlt": "Постановка задачи Брунгильде и этапы выполнения",
+            "enAlt": "Assigning a task to Brunhilde and monitoring progress",
+            "ruLabel": "Брунгильда",
+            "enLabel": "Brunhilde",
+            "href": ""
+          }
+        ],
+        "ruCaption": "Рабочие экраны Brand OS. Имена, суммы и показатели приведены для демонстрации интерфейса.",
+        "enCaption": "Staff screens from Brand OS. The names, amounts and metrics are demo data."
+      },
+      {
+        "id": "wme-21",
+        "type": "text",
+        "ruText": "Чему мы научили нейросети",
+        "enText": "What the models learned",
+        "size": "hero",
+        "bold": true,
+        "italic": false,
+        "accent": false,
+        "linkUrl": "",
+        "linkStyle": "text"
+      },
+      {
+        "id": "wme-22",
+        "type": "text",
+        "ruText": "Для WOW My Eyes мы обучили несколько нейросетей. Среди них — классификаторы радужек и анатомический анализатор радужки. У этих моделей разные задачи. Классификаторы помогают группировать похожие снимки, а анализатор разбирает, как устроен рисунок внутри одного кадра.",
+        "enText": "We trained several neural networks for WOW My Eyes, including iris classifiers and an anatomical iris analyser. The classifiers group similar images. The analyser examines the structure of the pattern within an individual photograph.",
+        "size": "body",
+        "bold": false,
+        "italic": false,
+        "accent": false,
+        "linkUrl": "",
+        "linkStyle": "text"
+      },
+      {
+        "id": "wme-23",
+        "type": "text",
+        "ruText": "Для других проектов тоже обучаем модели под конкретную задачу. Например, можно распределить фотографии каталога по категориям или научить модель находить детали на снимке. Начинаем с примеров и договариваемся, как проверим результат на новых данных.",
+        "enText": "We also train models for other teams. A model can sort catalogue photos into categories or locate specific details in an image. We start with examples and agree on how to test the results on unseen data.",
+        "size": "body",
+        "bold": false,
+        "italic": false,
+        "accent": false,
+        "linkUrl": "",
+        "linkStyle": "text"
+      },
+      {
+        "id": "wme-24",
+        "type": "text",
+        "ruText": "Обучение нейросетей в прайсе ↗",
+        "enText": "See model training and pricing ↗",
+        "size": "body",
+        "bold": false,
+        "italic": false,
+        "accent": false,
+        "linkUrl": "/price#training",
+        "linkStyle": "button"
+      },
+      {
+        "id": "wme-25",
+        "type": "text",
+        "ruText": "Брунгильда и работа студии",
+        "enText": "Brunhilde behind the scenes",
+        "size": "hero",
+        "bold": true,
+        "italic": false,
+        "accent": false,
+        "linkUrl": "",
+        "linkStyle": "text"
+      },
+      {
+        "id": "wme-26",
+        "type": "text",
+        "ruText": "Девочку с большим глазом и красным бантом мы придумали как маскота. Теперь она встречает клиентов в стикерах и сообщает в Telegram, когда можно забирать заказ. Команде Брунгильда помогает сверять отчёты, следить за остатками и оформлять доставку.",
+        "enText": "The little character with a red bow began as a mascot. Now Brunhilde appears in stickers and lets clients know on Telegram when an order is ready. She also helps staff reconcile reports, check inventory and arrange deliveries.",
+        "size": "body",
+        "bold": false,
+        "italic": false,
+        "accent": false,
+        "linkUrl": "",
+        "linkStyle": "text"
+      },
+      {
+        "id": "wme-27",
+        "type": "carousel",
+        "presentation": "products",
+        "images": [
           {
             "src": "/cases/wowmyeyes/mascot-close.jpg",
             "ratio": "wide",
-            "ruAlt": "",
-            "enAlt": ""
-          }
-        ],
-        "ruCaption": "Маскот Брунгильда.",
-        "enCaption": ""
-      },
-      {
-        "id": "wme-b15",
-        "type": "text",
-        "ruText": "Ростовая кукла-глаз",
-        "enText": "",
-        "size": "hero",
-        "bold": true,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b16",
-        "type": "text",
-        "ruText": "Это не Брунгильда, а отдельный большой костюм-глаз для промоутера. В нём выходят «в люди» на мероприятиях, раздают промо и снимают контент для соцсетей, а на костюме — QR-код со ссылкой на студию.",
-        "enText": "",
-        "size": "body",
-        "bold": false,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b17",
-        "type": "image",
-        "src": "/cases/wowmyeyes/costume.mp4",
-        "ratio": "wide",
-        "ruCaption": "Ростовая кукла-глаз для промо.",
-        "enCaption": ""
-      },
-      {
-        "id": "wme-b18",
-        "type": "image",
-        "src": "/cases/wowmyeyes/costume.jpg",
-        "ratio": "wide",
-        "ruCaption": "Костюм в мастерской.",
-        "enCaption": ""
-      },
-      {
-        "id": "wme-b19",
-        "type": "text",
-        "ruText": "Сайт и киоски: витрина, которая работает без продавца",
-        "enText": "",
-        "size": "hero",
-        "bold": true,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b20",
-        "type": "text",
-        "ruText": "На сайте — все услуги, цены на товары и расценки на выезды на мероприятия, так что человек может всё прикинуть ещё до звонка. А на самих точках продаж стоят планшеты-киоски с интерактивным прайсом: клиент листает варианты сам, пока ждёт своей очереди или разглядывает готовые работы.",
-        "enText": "",
-        "size": "body",
-        "bold": false,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wow-partner-1",
-        "type": "text",
-        "ruText": "Партнёрская страница",
-        "enText": "",
-        "size": "body",
-        "bold": true,
-        "italic": false,
-        "accent": true,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wow-partner-2",
-        "type": "text",
-        "ruText": "Отдельная страница-КП для фотостудий, типографий и фотоцентров — предложение встроить макросъёмку радужки в чужой фотобизнес, с калькулятором стоимости на 1–6 точек. Тот же живой логотип работает и здесь.",
-        "enText": "",
-        "size": "body",
-        "bold": false,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wow-partner-3",
-        "type": "site-preview",
-        "src": "/cases/wowmyeyes/partner/index.html",
-        "ruNote": "Партнёрское предложение с калькулятором. Превью для портфолио; живая версия — partner.103-31-76-29.sslip.io.",
-        "enNote": "",
-        "ruCaption": ""
-      },
-      {
-        "id": "wme-b21",
-        "type": "text",
-        "ruText": "Брунгильда: та же девочка-глазик, только теперь в Telegram",
-        "enText": "",
-        "size": "hero",
-        "bold": true,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b22",
-        "type": "text",
-        "ruText": "Это наша особая гордость. Внутри — та же Брунгильда, только здесь она живёт как ИИ-агент на собственном VPS-сервере, и говорить с ней можно прямо через Telegram-бота. В личных чатах она консультирует клиентов, а в рабочих групповых чатах решает реальные задачи — не изображает помощника, а действительно берёт часть работы на себя.",
-        "enText": "",
-        "size": "body",
-        "bold": false,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b23",
-        "type": "text",
-        "ruText": "Что она делает изо дня в день:",
-        "enText": "",
-        "size": "body",
-        "bold": false,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b24",
-        "type": "text",
-        "ruText": "•  уведомляет клиентов о статусе готовности их картины, украшения или светильника, а иногда и сама переписывается с ними без нашего участия;",
-        "enText": "",
-        "size": "body",
-        "bold": false,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b25",
-        "type": "text",
-        "ruText": "•  ведёт и заполняет таблицы, следит за отдельными телеграм-каналами с чеками и выручкой;",
-        "enText": "",
-        "size": "body",
-        "bold": false,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b26",
-        "type": "text",
-        "ruText": "•  предварительно считает сотрудникам зарплату;",
-        "enText": "",
-        "size": "body",
-        "bold": false,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b27",
-        "type": "text",
-        "ruText": "•  помогает команде с техническими проблемами — делегирует задачи урезанным копиям самой себя на рабочих устройствах сотрудников;",
-        "enText": "",
-        "size": "body",
-        "bold": false,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b28",
-        "type": "text",
-        "ruText": "•  присматривает за тем, кто и насколько компетентно справляется с задачами;",
-        "enText": "",
-        "size": "body",
-        "bold": false,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b29",
-        "type": "text",
-        "ruText": "•  оформляет доставку и создаёт/редактирует записи о сертификатах в базе;",
-        "enText": "",
-        "size": "body",
-        "bold": false,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b30",
-        "type": "text",
-        "ruText": "•  предупреждает сотрудников о плохой погоде и важных событиях.",
-        "enText": "",
-        "size": "body",
-        "bold": false,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b31",
-        "type": "carousel",
-        "images": [
-          {
-            "src": "/cases/wowmyeyes/bot1.jpg",
-            "ratio": "wide",
-            "ruAlt": "",
-            "enAlt": ""
+            "ruAlt": "Брунгильда с блокнотом",
+            "enAlt": "Brunhilde with a notebook",
+            "ruLabel": "",
+            "enLabel": "",
+            "href": ""
           },
           {
-            "src": "/cases/wowmyeyes/bot2.jpg",
+            "src": "/cases/wowmyeyes/mascot.jpg",
             "ratio": "wide",
-            "ruAlt": "",
-            "enAlt": ""
+            "ruAlt": "Маскот студии",
+            "enAlt": "Studio mascot",
+            "ruLabel": "",
+            "enLabel": "",
+            "href": ""
           },
           {
-            "src": "/cases/wowmyeyes/bot3.jpg",
+            "src": "/cases/wowmyeyes/stickerpack.jpg",
             "ratio": "wide",
-            "ruAlt": "",
-            "enAlt": ""
+            "ruAlt": "Стикерпак для переписки",
+            "enAlt": "Chat sticker pack",
+            "ruLabel": "",
+            "enLabel": "",
+            "href": ""
           }
         ],
-        "ruCaption": "Брунгильда в рабочих чатах: напоминания, склад, отчёты по выручке.",
+        "ruCaption": "",
         "enCaption": ""
       },
       {
-        "id": "wme-b32",
+        "id": "wme-28",
         "type": "text",
-        "ruText": "А ещё у неё есть хобби, которое мы ей не заказывали: Брунгильда пишет музыку с помощью кода. Зачем — не знаем, но композиции присылать разрешили.",
-        "enText": "",
+        "ruText": "За кулисами работают ещё два инструмента. Плагин Effector помогает дизайнеру обработать снимок в Photoshop. SertGen выпускает сертификаты с номером и QR-кодом для проверки. CRM связывает заказ, его статус и уведомление, которое в итоге получает клиент.",
+        "enText": "Two more tools support production. Effector helps designers process images in Photoshop. SertGen issues numbered certificates with a verification QR code. The CRM connects each order to its status and the notification a client receives.",
         "size": "body",
         "bold": false,
         "italic": false,
@@ -653,124 +647,12 @@
         "linkStyle": "text"
       },
       {
-        "id": "wme-b33",
+        "id": "wme-29",
         "type": "text",
-        "ruText": "Effector и SertGen: инструменты для тех, кто рисует и печатает",
-        "enText": "",
-        "size": "hero",
-        "bold": true,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b34",
-        "type": "text",
-        "ruText": "Effector — плагин для Photoshop, который ускоряет работу дизайнера на этапе подготовки макетов. Он пришёл на смену более ранней собственной разработке — плагину SertGen, который генерировал макет сертификата с уникальным номером. Номер автоматически попадал в базу данных — это и есть способ проверить подлинность и действительность сертификата.",
-        "enText": "",
+        "ruText": "Обсудить проект с Кириллом ↗",
+        "enText": "Discuss a project with Kirill ↗",
         "size": "body",
         "bold": false,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b35",
-        "type": "image",
-        "src": "/cases/wowmyeyes/certificate.jpg",
-        "ratio": "wide",
-        "ruCaption": "Сертификат с уникальным номером и QR — проверка подлинности.",
-        "enCaption": ""
-      },
-      {
-        "id": "wme-b36",
-        "type": "text",
-        "ruText": "CRM: как всё это связано между собой",
-        "enText": "",
-        "size": "hero",
-        "bold": true,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b37",
-        "type": "text",
-        "ruText": "Клиент может в любой момент отследить статус своего заказа — украшения, интерьерной картины или акрилового светильника — через собственный трекер заказов. Параллельно работает система учёта всех заказов сразу: без персональных данных клиентов, зато с графиками работ и статистикой.",
-        "enText": "",
-        "size": "body",
-        "bold": false,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b38",
-        "type": "text",
-        "ruText": "Вся эта система завязана на Брунгильду. Именно поэтому она может сама писать нужным клиентам по конкретным заказам, редактировать данные, вести складской учёт и — если чего-то не хватает — вовремя сообщать закупщику. Оформление доставки тоже на ней.",
-        "enText": "",
-        "size": "body",
-        "bold": false,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b39",
-        "type": "image",
-        "src": "/cases/wowmyeyes/tracker.jpg",
-        "ratio": "wide",
-        "ruCaption": "Трекер заказа: клиент видит статус в реальном времени.",
-        "enCaption": ""
-      },
-      {
-        "id": "wme-b40",
-        "type": "text",
-        "ruText": "Фотобокс, дизайн, код и один ИИ с характером — вот что стоит за украшением, картиной или светильником, сделанными из твоей собственной радужки.",
-        "enText": "",
-        "size": "body",
-        "bold": true,
-        "italic": false,
-        "accent": true,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b41",
-        "type": "text",
-        "ruText": "Кто это сделал",
-        "enText": "",
-        "size": "hero",
-        "bold": true,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b42",
-        "type": "text",
-        "ruText": "Весь проект — от сайта и Telegram-бота до визиток, сертификатов, фирменного шрифта, маскота и стикерпака — в одиночку реализовал дизайнер Кирилл, строго по ТЗ заказчика.",
-        "enText": "",
-        "size": "body",
-        "bold": false,
-        "italic": false,
-        "accent": false,
-        "linkUrl": "",
-        "linkStyle": "text"
-      },
-      {
-        "id": "wme-b43",
-        "type": "text",
-        "ruText": "Связаться с Кириллом — @felwory",
-        "enText": "",
-        "size": "body",
-        "bold": true,
         "italic": false,
         "accent": false,
         "linkUrl": "https://t.me/felwory",
@@ -2658,18 +2540,28 @@
   },
   {
     "id": "logo-wow-my-ice",
-    "ruTitle": "Wow My Eyes",
-    "enTitle": "",
-    "ruDescription": "Логотип компании по макросъёмке радужки глаза.",
-    "enDescription": "",
+    "ruTitle": "Логотип WOW My Eyes",
+    "enTitle": "WOW My Eyes logo",
+    "ruDescription": "Глаз вместо буквы O, лучи вокруг него и подпись по нижней дуге. Полная версия для вывески и компактный знак для интерфейса.",
+    "enDescription": "An eye takes the place of the O. The full lockup fits a shop sign and the eye stands on its own in the interface.",
     "designCategory": "logos",
     "featured": false,
     "ratio": "wide",
     "images": [
       {
-        "src": "/design/logofolio/wow-my-ice.webp",
-        "ruAlt": "Логотип Wow My Eyes",
-        "enAlt": ""
+        "src": "/cases/wowmyeyes/atelier/logotype.webp",
+        "ruAlt": "Золотой логотип WOW My Eyes на сапфировом фоне",
+        "enAlt": "The gold WOW My Eyes logo on sapphire blue"
+      },
+      {
+        "src": "/cases/wowmyeyes/atelier/monogram.webp",
+        "ruAlt": "Компактный знак в виде глаза с лучами",
+        "enAlt": "The compact eye symbol with rays"
+      },
+      {
+        "src": "/cases/wowmyeyes/atelier/sign.webp",
+        "ruAlt": "Логотип на круглой вывеске",
+        "enAlt": "The logo on a round sign"
       }
     ],
     "createdAt": "2026-08-14",
@@ -3200,17 +3092,17 @@
   },
   {
     "id": "card-wow",
-    "ruTitle": "Визитка WOW My eyes",
-    "enTitle": "",
-    "ruDescription": "Студия украшений из радужки глаза. Наведите или нажмите, чтобы перевернуть.",
-    "enDescription": "",
+    "ruTitle": "Визитка WOW My Eyes",
+    "enTitle": "WOW My Eyes business card",
+    "ruDescription": "Янтарная радужка и золотой знак на сапфировом фоне. Переверните визитку, чтобы увидеть оборот.",
+    "enDescription": "An amber iris and a gold mark on sapphire blue. Flip the card to see the back.",
     "designCategory": "business-cards",
     "featured": false,
     "ratio": "landscape",
     "images": [],
     "card": {
-      "front": "/cases/wowmyeyes/card-front.jpg",
-      "back": "/cases/wowmyeyes/card-back.jpg"
+      "front": "/cases/wowmyeyes/atelier/visit-front.webp",
+      "back": "/cases/wowmyeyes/atelier/visit-back.webp"
     },
     "createdAt": "2026-08-05",
     "slider": {

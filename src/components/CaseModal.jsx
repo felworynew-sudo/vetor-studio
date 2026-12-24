@@ -1,4 +1,5 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import '../styles/iris-case.css';
 import ImageWithFallback from './ImageWithFallback';
 import DevEditButton from './DevEditButton';
 import CaseSitePreview from './CaseSitePreview';
@@ -37,14 +38,63 @@ function CaseMedia({ src, alt, sizeHint = 1600 }) {
   );
 }
 
+function ScreenGallery({ block, language }) {
+  const [index, setIndex] = useState(0);
+  const pictures = block.images || [];
+  const screen = pictures[index] || pictures[0];
+  if (!screen) return null;
+  const caption = localized(block, language, 'caption');
+  const alt = localized(screen, language, 'alt');
+  const external = language === 'ru' ? 'На сайт' : 'Visit site';
+  const large = language === 'ru' ? 'Увеличить' : 'Full size';
+
+  return (
+    <figure className="iris-screens">
+      <div className="iris-options" role="group" aria-label={language === 'ru' ? 'Выбор экрана' : 'Select screen'}>
+        {pictures.map((entry, pos) => (
+          <button type="button" key={entry.src} aria-pressed={screen === entry} onClick={() => setIndex(pos)}>
+            {localized(entry, language, 'label') || localized(entry, language, 'alt')}
+          </button>
+        ))}
+      </div>
+      <a className="iris-screen" href={withBase(screen.src)} target="_blank" rel="noreferrer" aria-label={large + ' · ' + alt}>
+        <img key={screen.src} loading="lazy" src={withBase(screen.src)} alt={alt} />
+      </a>
+      <figcaption>
+        <span aria-live="polite">{alt}</span>
+        <a href={screen.href || withBase(screen.src)} target="_blank" rel="noreferrer">{screen.href ? external : large} ↗</a>
+      </figcaption>
+      {caption && <p>{caption}</p>}
+    </figure>
+  );
+}
+
 function CaseBlock({ block, language, title }) {
+  if (block.type === 'carousel' && block.presentation === 'switch') {
+    return <ScreenGallery block={block} language={language} />;
+  }
+
+  if (block.type === 'site-preview' && block.id === 'wme-motion') {
+    const hint = localized(block, language, 'note');
+    return (
+      <figure className="iris-motion">
+        <iframe title={language === 'ru' ? 'Живой логотип WOW My Eyes' : 'Animated WOW My Eyes logo'}
+          loading="lazy" src={withBase(block.src) + (language === 'en' ? '?lang=en' : '')} />
+        <figcaption>{hint}</figcaption>
+      </figure>
+    );
+  }
+
   if (block.type === 'text') {
     const value = localized(block, language, 'text');
     if (!value) {
       return null;
     }
-    const inner = block.linkUrl ? (
-      <a href={block.linkUrl} target="_blank" rel="noreferrer" className={block.linkStyle === 'button' ? 'case-inline-button' : undefined}>
+    const target = block.linkUrl === '/price#training'
+      ? withBase((language === 'en' ? '/en' : '') + block.linkUrl)
+      : block.linkUrl;
+    const inner = target ? (
+      <a href={target} target="_blank" rel="noreferrer" className={block.linkStyle === 'button' ? 'case-inline-button' : undefined}>
         {value}
       </a>
     ) : value;
@@ -113,7 +163,7 @@ function CaseBlock({ block, language, title }) {
     const caption = localized(block, language, 'caption');
     const images = Array.isArray(block.images) ? block.images : [];
     return (
-      <figure className="case-carousel">
+      <figure className="case-carousel" data-layout={block.presentation}>
         <div className="case-carousel-track">
           {images.map((image, index) => (
             <div key={`${image.src}-${index}`} className={`case-carousel-slide ${image.ratio || 'portrait'}`}>
@@ -147,7 +197,7 @@ function CaseModal({ item, language, studioEnabled = false, onEdit, onClose }) {
     <div className="modal-backdrop" role="presentation" onClick={onClose}>
       <div
         ref={modalRef}
-        className="case-modal"
+        className="case-modal" data-case={item.id}
         role="dialog"
         aria-modal="true"
         aria-label={title}
