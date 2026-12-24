@@ -223,13 +223,14 @@ function loadHomeCards() {
   return cards;
 }
 
-// Restore pre-illustration drafts without discarding local artwork, links or extra cards.
-const softwareDraftKey = 'portfolio-software-cards-v2';
+// Upgrade older drafts once, preserving custom cards, images and links.
+const softwareDraftKey = 'portfolio-software-cards-v3';
 function loadSoftwareCards() {
   const saved = loadEditableData(softwareDraftKey, null);
   if (Array.isArray(saved)) return saved;
   const defaults = initialSiteConfig.softwareCards;
-  const legacy = loadEditableData('portfolio-software-cards', defaults);
+  const v2 = loadEditableData('portfolio-software-cards-v2', null);
+  const legacy = Array.isArray(v2) ? v2 : loadEditableData('portfolio-software-cards', defaults);
   if (legacy === defaults) return defaults;
   const result = legacy.map(card => {
     const current = defaults.find(row => row.slug === card.slug);
@@ -238,7 +239,16 @@ function loadSoftwareCards() {
     if (card.image === '/plugins/krypto.webp' || card.image === '/plugins/org-finder.webp') {
       merged.image = current.image;
     }
-    if (card.externalUrl !== current.externalUrl) {
+    if (card.slug === 'screen-translator' && !card.externalUrl?.trim()) {
+      merged.externalUrl = current.externalUrl;
+      const previous = {
+        ruTitle: 'Экранный переводчик', enTitle: 'Screen Translator',
+        ruBadge: 'Нативное приложение', enBadge: 'Native app',
+      };
+      for (const [field, value] of Object.entries(previous)) {
+        if (card[field] === value) merged[field] = current[field];
+      }
+    } else if (card.externalUrl !== current.externalUrl) {
       merged.isDownload = card.isDownload;
       merged.ruLinkLabel = card.ruLinkLabel;
       merged.enLinkLabel = card.enLinkLabel;
@@ -246,8 +256,8 @@ function loadSoftwareCards() {
     return merged;
   });
   const translator = defaults.find(card => card.slug === 'screen-translator');
-  if (translator && !result.some(card => card.slug === translator.slug)) result.push(translator);
-  return result;
+  if (!Array.isArray(v2) && translator && !result.some(card => card.slug === translator.slug)) result.push(translator);
+  return result.sort((a, b) => Number(a.slug === 'resto') - Number(b.slug === 'resto'));
 }
 
 function saveEditableData(storageKey, value) {

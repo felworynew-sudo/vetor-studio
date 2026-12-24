@@ -781,8 +781,9 @@ async function main() {
         const name = escText(card[lang + 'Title'] || card.ruTitle);
         const info = escText(card[lang + 'Subtitle'] || card.ruSubtitle || '');
         const pending = card.linkType === 'github' && !card.externalUrl?.trim();
-        const label = card.slug === 'resto'
-          ? '<a href="' + withLang('/plugins/resto') + '">' + name + '</a>' : name;
+        const github = card.linkType === 'github' && card.externalUrl?.startsWith('https://github.com/');
+        const href = card.slug === 'resto' ? withLang('/plugins/resto') : github ? card.externalUrl : '';
+        const label = href ? '<a href="' + escAttr(href) + '">' + name + '</a>' : name;
         return '<li><strong>' + label + '</strong> — ' + info +
           (pending ? t(lang, ' Ссылка на GitHub появится позже.', ' GitHub link coming soon.') : '') + '</li>';
       }).join('') + '</ul>';

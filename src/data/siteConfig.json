@@ -44,17 +44,6 @@
   },
   "softwareCards": [
     {
-      "slug": "resto",
-      "ruTitle": "Resto",
-      "enTitle": "Resto",
-      "ruSubtitle": "Реставрация старых фото и макеты для памятников",
-      "enSubtitle": "Old-photo restoration and monument layouts",
-      "ruBadge": "Плагин для Photoshop",
-      "enBadge": "Photoshop plugin",
-      "image": "/plugins/resto-before-after.jpg",
-      "accentColor": "#5aa8ff"
-    },
-    {
       "slug": "krypto",
       "ruTitle": "Krypto",
       "enTitle": "Krypto",
@@ -101,16 +90,29 @@
     },
     {
       "slug": "screen-translator",
-      "ruTitle": "Экранный переводчик",
-      "enTitle": "Screen Translator",
+      "ruTitle": "LocalLens",
+      "enTitle": "LocalLens",
       "ruSubtitle": "Переводит текст прямо на экране на выбранный язык. Не нужно копировать его в отдельное окно.",
       "enSubtitle": "Translate text on your screen into your chosen language without copying it into another window.",
-      "ruBadge": "Нативное приложение",
-      "enBadge": "Native app",
+      "ruBadge": "Экранный переводчик",
+      "enBadge": "Screen translator",
       "image": "/plugins/screen-translator-3d.webp",
       "accentColor": "#ff91bf",
       "linkType": "github",
-      "externalUrl": ""
+      "externalUrl": "https://github.com/felworynew-sudo/LocalLens",
+      "ruLinkLabel": "Открыть на GitHub",
+      "enLinkLabel": "View on GitHub"
+    },
+    {
+      "slug": "resto",
+      "ruTitle": "Resto",
+      "enTitle": "Resto",
+      "ruSubtitle": "Реставрация старых фото и макеты для памятников",
+      "enSubtitle": "Old-photo restoration and monument layouts",
+      "ruBadge": "Плагин для Photoshop",
+      "enBadge": "Photoshop plugin",
+      "image": "/plugins/resto-before-after.jpg",
+      "accentColor": "#5aa8ff"
     }
   ]
 }
