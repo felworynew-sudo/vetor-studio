@@ -1,3 +1,4 @@
+import { decodeMedia, MEDIA_ACCEPT } from '../../utils/ffmpeg';
 import { useEffect, useRef, useState } from 'react';
 import { aiBrowserHint } from '../../utils/aiSupport';
 
@@ -74,23 +75,31 @@ export default function StemSplitter({ language = 'ru' }) {
     return workerRef.current;
   }
 
+  const [reading, setReading] = useState(false);
+  const ticket = useRef(0);
   async function load(f) {
-    if (!f) return;
+    if (!f || busy) return;
+    const token = ++ticket.current;
+    setReading(true);
     setError(''); setStems(null); stopPlay();
     try {
-      const buf = await new OfflineAudioContext(2, 1, SR).decodeAudioData(await f.arrayBuffer());
+      const buf = await decodeMedia(f, new OfflineAudioContext(2, 1, SR));
+      if (token !== ticket.current) return;
       if (buf.duration > MAX_MIN * 60) { setError(t.long); return; }
       const L = buf.getChannelData(0); const R = buf.numberOfChannels > 1 ? buf.getChannelData(1) : L;
       setFile({ name: f.name.replace(/\.[^.]+$/, ''), chans: [new Float32Array(L), new Float32Array(R)], duration: buf.duration });
-    } catch { setError(t.bad); }
+    } catch { if (token === ticket.current) setError(t.bad); }
+    finally { if (token === ticket.current) setReading(false); }
   }
 
   function run() {
-    if (!file) return;
+    if (!file || busy || reading) return;
     setError(''); setStems(null); stopPlay();
     setBusy({ stage: 'model', p: 0 });
     const w = worker();
+    w.onerror = () => { w.terminate(); workerRef.current = null; setBusy(null); setError(t.error); };
     w.onmessage = (e) => {
+      if (workerRef.current !== w) return;
       const m = e.data;
       if (m.type === 'progress') setBusy((b) => ({ ...b, stage: m.stage, p: m.p, device: m.device || b?.device }));
       if (m.type === 'done') {
@@ -104,7 +113,12 @@ export default function StemSplitter({ language = 'ru' }) {
     w.postMessage({ type: 'split', base: new URL(import.meta.env.BASE_URL || '/', window.location.href).href, chans, quality, clean, strength: strength / 100 }, chans.map((c) => c.buffer));
   }
 
-  function cancel() { workerRef.current?.postMessage({ type: 'cancel' }); }
+  function cancel() {
+    workerRef.current?.terminate();
+    workerRef.current = null;
+    setBusy(null);
+    setError(t.cancelled);
+  }
 
   // --- Микшер ---
   const audible = (k, m = mix) => {
@@ -148,9 +162,12 @@ export default function StemSplitter({ language = 'ru' }) {
     return new Promise((resolve, reject) => {
       const id = Math.random().toString(36).slice(2); const w = worker();
       const prev = w.onmessage;
+      const prevError = w.onerror;
+      w.onerror = () => { w.terminate(); workerRef.current = null; reject(new Error(t.error)); };
       w.onmessage = (e) => {
         if (e.data.id !== id) { prev?.(e); return; }
         w.onmessage = prev;
+        w.onerror = prevError;
         if (e.data.type === 'encoded') resolve(e.data.buffer); else reject(new Error(e.data.error));
       };
       const copy = chans.map((c) => new Float32Array(c));
@@ -165,9 +182,24 @@ export default function StemSplitter({ language = 'ru' }) {
     return out;
   });
 
+  function renderMix() {
+    const out = file.chans.map(ch => new Float32Array(ch.length));
+    for (const [k, pair] of Object.entries(stems)) {
+      if (!audible(k)) continue;
+      const gain = mix[k]?.vol ?? 1;
+      pair.forEach((channel, c) => {
+        for (let i = 0; i < channel.length; i++) out[c][i] += channel[i] * gain;
+      });
+    }
+    let peak = 1;
+    for (const ch of out) for (const v of ch) peak = Math.max(peak, Math.abs(v));
+    if (peak > 1) out.forEach(ch => { for (let i = 0; i < ch.length; i++) ch[i] /= peak; });
+    return out;
+  }
+
   async function downloadOne(k) {
     setBusy({ stage: 'encode', p: 0 });
-    try { save(await encode(k === 'minus' ? instrumental() : stems[k]), `${file.name} - ${k === 'minus' ? 'instrumental' : k}.${ext()}`, mime()); } finally { setBusy(null); }
+    try { save(await encode(k === 'mix' ? renderMix() : k === 'minus' ? instrumental() : stems[k]), `${file.name} - ${k === 'minus' ? 'instrumental' : k}.${ext()}`, mime()); } catch { setError(t.error); } finally { setBusy(null); }
   }
 
   async function downloadZip() {
@@ -181,7 +213,7 @@ export default function StemSplitter({ language = 'ru' }) {
         setBusy({ stage: 'encode', p: (i + 1) / keys.length });
       }
       save(zipSync(files, { level: 0 }), `${file.name} - stems.zip`, 'application/zip');
-    } finally { setBusy(null); }
+    } catch { setError(t.error); } finally { setBusy(null); }
   }
 
   const pct = busy ? Math.round((busy.p || 0) * 100) : 0;
@@ -190,7 +222,7 @@ export default function StemSplitter({ language = 'ru' }) {
     <div className="tool-panel stem-splitter">
       {!file ? (
         <button type="button" className="tool-dropzone" onClick={() => inputRef.current?.click()} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); load(e.dataTransfer.files[0]); }}>
-          <span className="tool-dropzone-title">{t.drop}</span>
+          <span className="tool-dropzone-title" role="status">{reading ? (language === 'en' ? 'Decoding…' : 'Читаю аудио…') : t.drop}</span>
           <span className="tool-dropzone-hint">{t.hint}</span>
         </button>
       ) : (
@@ -249,6 +281,7 @@ export default function StemSplitter({ language = 'ru' }) {
                 <div className="segmented">
                   {[['wav', 'WAV'], ['mp3', 'MP3']].map(([k, l]) => <button key={k} type="button" className={format === k ? 'segmented-btn is-active' : 'segmented-btn'} onClick={() => setFormat(k)}>{l}</button>)}
                 </div>
+                <button type="button" className="tool-btn" disabled={!!busy || !Object.keys(stems).some(k => audible(k) && mix[k]?.vol > 0)} onClick={() => downloadOne('mix')}>↓ {language === 'en' ? 'My mix' : 'Мой микс'}</button>
                 <button type="button" className="tool-btn" disabled={!!busy} onClick={() => downloadOne('minus')}>🎼 {t.minus}</button>
                 <button type="button" className="tool-btn" disabled={!!busy} onClick={downloadZip}>📦 {t.zip}</button>
               </div>
@@ -257,7 +290,7 @@ export default function StemSplitter({ language = 'ru' }) {
         </>
       )}
       {error && <p className="color-invalid">{error}</p>}
-      <input ref={inputRef} type="file" accept="audio/*,.flac,.m4a,.ogg,.opus" hidden onChange={(e) => { load(e.target.files[0]); e.target.value = ''; }} />
+      <input ref={inputRef} type="file" accept={MEDIA_ACCEPT} hidden onChange={(e) => { load(e.target.files[0]); e.target.value = ''; }} />
       <p className="tool-local-note">🔒 {t.note} {aiBrowserHint(language)}</p>
     </div>
   );

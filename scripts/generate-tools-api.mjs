@@ -19,7 +19,7 @@ const catalogSource = await readFile(catalogPath, 'utf8');
 // Повторяем правило toolsCatalog.js: инструмент реально готов, только если
 // для его slug есть React-компонент в READY_COMPONENTS.
 const readySlugs = new Set(
-  Array.from(catalogSource.matchAll(/(?:^|\n)\s*['"]?([a-z0-9-]+)['"]?\s*:\s*lazy\(/g), (match) => match[1]),
+  Array.from(catalogSource.matchAll(/(?:^|\n)\s*['"]?([a-z0-9-]+)['"]?\s*:\s*(?:lazy|studioTab)\(/g), (match) => match[1]),
 );
 
 const categoryById = new Map((data.categories || []).map((category) => [category.id, category]));

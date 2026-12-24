@@ -65,11 +65,11 @@
       "icon": "🔄",
       "ru": {
         "title": "Конвертер изображений",
-        "desc": "Любой формат в любой: PNG, JPG, WebP, AVIF, TIFF, GIF, BMP, ICO, PSD, TGA и десятки других. Пакетно, в браузере."
+        "desc": "Конвертируйте изображения пакетно в браузере. Работайте с PNG, JPG, WebP, AVIF, TIFF, GIF, BMP, ICO, PSD и TGA."
       },
       "en": {
         "title": "Image converter",
-        "desc": "Any format to any: PNG, JPG, WebP, AVIF, TIFF, GIF, BMP, ICO, PSD, TGA and dozens more. Batch, in the browser."
+        "desc": "Batch convert images in your browser. Work with PNG, JPG, WebP, AVIF, TIFF, GIF, BMP, ICO, PSD and TGA."
       },
       "img": "fayly.png"
     },
@@ -890,11 +890,11 @@
       "icon": "🎚️",
       "ru": {
         "title": "Улучшение аудио",
-        "desc": "DeepFilterNet3, удаление эха комнаты, восстановление клиппинга и щелчков, режимы для музыки и AI-треков (Suno/Udio), мастеринг по референсу, true-peak лимитер. Диагностика файла, A/B, локально."
+        "desc": "Очистите голос от шума и эха, выровняйте громкость подкаста и сравните с оригиналом. Доступны диагностика, контроль пиков и экспорт."
       },
       "en": {
         "title": "Audio enhancer",
-        "desc": "DeepFilterNet3, room-echo removal, clipping and click repair, music and AI-track modes (Suno/Udio), reference mastering, true-peak limiter. File diagnostics, A/B, local."
+        "desc": "Reduce voice noise and room echo, level a podcast and compare it with the original. Includes diagnostics, true peak control and export."
       },
       "img": "zvukplyus.png"
     },
@@ -906,11 +906,11 @@
       "img": "stemy.png",
       "ru": {
         "title": "Разделение на стемы",
-        "desc": "Вокал, барабаны, бас и остальное — нейросеть Demucs v4 прямо в браузере. Дочистка от просачивания и шума, микшер с соло, минус, WAV/MP3 и ZIP."
+        "desc": "Demucs разделяет запись на вокал, барабаны, бас и остальные инструменты. Сохраните минус, свой микс или дорожки WAV и MP3 в ZIP."
       },
       "en": {
         "title": "Stem splitter",
-        "desc": "Vocals, drums, bass and other — the Demucs v4 neural net right in your browser. Bleed and noise cleanup, a solo mixer, instrumental, WAV/MP3 and ZIP."
+        "desc": "Split audio into vocals, drums, bass and other instruments with Demucs. Download the instrumental, a custom mix or individual WAV and MP3 stems in a ZIP."
       }
     },
     {
@@ -1009,12 +1009,12 @@
       "status": "ready",
       "icon": "🔄",
       "ru": {
-        "title": "Конвертер аудио",
-        "desc": "Любой формат (WAV, MP3, OGG, FLAC, M4A, AAC) в WAV или MP3 с выбором битрейта. Пакетно, в браузере."
+        "title": "Аудиоконвертер",
+        "desc": "31 вариант вывода аудио. Конвертируйте в MP3, WAV, FLAC, M4A, AIFF, WMA и Opus, извлекайте звук из видео и скачивайте файлы в ZIP."
       },
       "en": {
         "title": "Audio converter",
-        "desc": "Any format (WAV, MP3, OGG, FLAC, M4A, AAC) to WAV or MP3 with bitrate choice. Batch, in the browser."
+        "desc": "31 audio output presets. Convert to MP3, WAV, FLAC, M4A, AIFF, WMA or Opus, extract sound from videos and download batches as ZIP."
       },
       "img": "konverter-audio.png"
     },
@@ -1055,11 +1055,11 @@
       "icon": "📺",
       "ru": {
         "title": "Превью с YouTube",
-        "desc": "Скачивает миниатюру видео по ссылке во всех размерах. Ссылка не уходит на сервер."
+        "desc": "Вставьте ссылку на YouTube и скачайте обложку ролика в доступном разрешении. Миниатюры запрашиваются напрямую у YouTube."
       },
       "en": {
         "title": "YouTube thumbnail grabber",
-        "desc": "Downloads a video thumbnail by link in all sizes. The link never leaves your device."
+        "desc": "Paste a YouTube URL and save its thumbnail in an available resolution. Images are requested directly from YouTube."
       },
       "img": "yutub.png"
     },
@@ -1486,6 +1486,36 @@
         "desc": "Finds heading/body font pairs by metrics: x-height, width, stroke contrast and class pairing. 50 Google Fonts with Cyrillic, ready CSS."
       },
       "img": "para-shriftov.png"
+    },
+    {
+      "slug": "light-studio",
+      "categoryId": "generators",
+      "status": "ready",
+      "icon": "✨",
+      "ru": {
+        "title": "Студия света",
+        "desc": "Генератор свечения и световых фонов. Настройте лучи, фактуру, палитру и камеру в 2D или 3D и сохраните кадр в PNG."
+      },
+      "en": {
+        "title": "Light Studio",
+        "desc": "Create glow effects and luminous backgrounds. Adjust rays, textures, palettes and the camera in 2D or 3D, then export a PNG."
+      },
+      "img": "light-studio.png"
+    },
+    {
+      "slug": "cdr-converter",
+      "categoryId": "utility",
+      "status": "ready",
+      "icon": "📄",
+      "ru": {
+        "title": "CDR в PDF, SVG, PNG и JPG",
+        "desc": "Откройте первую страницу CorelDRAW онлайн и сохраните SVG, PNG, JPG или растровый PDF. Текстовые картотеки Windows CRD можно выгрузить в PDF и TXT."
+      },
+      "en": {
+        "title": "CDR to PDF, SVG, PNG and JPG",
+        "desc": "Convert the first page of a CorelDRAW file into SVG, PNG, JPG or a raster PDF. Export Windows CRD text cards to PDF or TXT."
+      },
+      "img": "cdr-converter.png"
     }
   ]
 }

@@ -1,33 +1,73 @@
-// Генерирует SEO/UX-контент для страницы инструмента: «как пользоваться», FAQ и
-// смежные инструменты. Текст уникален за счёт названия/описания/категории тула —
-// даёт краулерам содержимое, а пользователям пользу. FAQ идёт и в FAQPage-schema.
+import { guides } from '../data/toolGuides.js';
+const SEO_TOOLS = {
+  ru: {
+    'audio-converter': { title: 'Аудиоконвертер онлайн — MP3, WAV, FLAC, M4A и WMA' },
+    'audio-enhancer': { title: 'Улучшить звук онлайн — убрать шум и эхо из записи' },
+    'light-studio': { title: 'Генератор свечения онлайн — Студия света 2D и 3D' },
+    'cdr-converter': { title: 'CDR в PDF онлайн — CorelDRAW в SVG, PNG и JPG' },
+    'yt-thumbnail': { title: 'Скачать превью видео YouTube по ссылке' },
+    'font-pairs': { title: 'Подбор шрифтовых пар для заголовков и текста' },
+    'image-converter': { title: 'Конвертер изображений онлайн — PNG, JPG, WebP, HEIC, TIFF, PSD и др.', keywords: 'конвертер изображений, конвертировать webp в png, jpg в png, heic в jpg, конвертер картинок онлайн, изменить формат изображения' },
+    'stem-splitter': { title: 'Разделить песню на вокал и минус онлайн — стемы нейросетью бесплатно', keywords: 'разделить песню на дорожки, отделить вокал от музыки, сделать минус онлайн, разделение на стемы, demucs онлайн, убрать голос из песни' },
+    compressor: { title: 'Сжать изображение до нужного размера онлайн — бесплатно', keywords: 'сжать изображение, сжать фото онлайн, уменьшить размер картинки, сжать jpg, сжать png, компрессор изображений до кб' },
+    'background-remover': { title: 'Удалить фон с фото онлайн — бесплатно, без регистрации', keywords: 'удалить фон, убрать фон с фото, удалить фон онлайн, вырезать фон, фон прозрачный онлайн бесплатно' },
+    upscaler: { title: 'Увеличить фото онлайн в 2 или 4 раза с ИИ', keywords: 'увеличить изображение, апскейл фото, улучшить качество фото, увеличить картинку без потери качества, ai upscale' },
+    'photo-restore': { title: 'Реставрация старых фото онлайн (AI) — восстановить лица и улучшить качество', keywords: 'реставрация старых фото, восстановить старое фото, улучшить качество старого фото, восстановление лиц онлайн, restoreformer, real-esrgan онлайн, оживить старое фото' },
+    'color-converter': { title: 'Конвертер цветов онлайн — HEX, RGB, HSL, CMYK', keywords: 'конвертер цветов, hex в rgb, rgb в hex, перевести цвет в hex, hsl, cmyk онлайн' },
+    'contrast-checker': { title: 'Проверка контраста цветов онлайн (WCAG) — бесплатно', keywords: 'проверка контраста, контраст текста и фона, wcag контраст, контрастность цветов онлайн, доступность цвета' },
+    'palette-extractor': { title: 'Извлечь палитру цветов из изображения онлайн', keywords: 'палитра из фото, извлечь цвета из картинки, определить цвета изображения, подбор палитры онлайн' },
+    'favicon-generator': { title: 'Генератор favicon онлайн — иконки сайта из картинки бесплатно', keywords: 'генератор favicon, сделать favicon, иконка сайта, favicon из png, favicon ico онлайн' },
+    'qr-generator': { title: 'Генератор QR-кода онлайн — создать QR бесплатно, с цветом', keywords: 'генератор qr кода, создать qr код, qr код онлайн, сделать qr, qr код с цветом бесплатно' },
+    crop: { title: 'Обрезать фото онлайн — кадрирование с пропорциями бесплатно', keywords: 'обрезать фото, кадрировать изображение, обрезка фото онлайн, обрезать картинку 1:1 16:9, кроп онлайн' },
+    watermark: { title: 'Водяной знак на фото онлайн — наложить логотип пакетно', keywords: 'водяной знак, наложить водяной знак, watermark онлайн, вотермарк на фото, защитить фото логотипом' },
+    'color-grade': { title: 'Цветокоррекция фото онлайн — экспозиция, контраст, резкость', keywords: 'цветокоррекция онлайн, обработать фото, коррекция цвета, экспозиция контраст резкость, редактор фото онлайн' },
+    'box-shadow': { title: 'Генератор CSS box-shadow онлайн — тени с кодом', keywords: 'генератор теней css, box-shadow generator, css тень, сгенерировать тень css онлайн' },
+    'gradient-generator': { title: 'Генератор CSS-градиентов онлайн — код градиента в клик', keywords: 'генератор градиентов css, css gradient, сделать градиент онлайн, линейный радиальный градиент код' },
+    glassmorphism: { title: 'Генератор glassmorphism (матовое стекло) CSS онлайн', keywords: 'glassmorphism generator, матовое стекло css, эффект стекла, frosted glass css онлайн' },
+    'image-metadata': { title: 'Удалить метаданные (EXIF) из фото онлайн — очистка C2PA/AI-меток', keywords: 'удалить метаданные, очистить exif, удалить exif из фото, убрать geo из фото, удалить c2pa ai метки' },
+    'pixel-generator': { title: 'Генератор пиксель-арт спрайтов онлайн (бета) — иконки и спрайты по тексту', keywords: 'генератор пиксель арт, нейросеть пиксель арт, генератор спрайтов, pixel art generator, пиксельные иконки для игр, спрайты для игры онлайн' },
+    pixelizer: { title: 'Пикселизатор онлайн — сделать пиксель-арт из фото + вектор', keywords: 'пикселизатор, сделать пиксель арт, pixel art из фото, пикселизация изображения онлайн, пиксель в вектор' },
+    duotone: { title: 'Дуотон онлайн — перекрасить фото в два цвета бесплатно', keywords: 'дуотон, duotone онлайн, фото в два цвета, эффект duotone, двухцветное фото' },
+    'mesh-gradient': { title: 'Генератор mesh-градиента онлайн — CSS и PNG', keywords: 'mesh gradient generator, меш градиент, многоцветный градиент css, сетчатый градиент онлайн' },
+  },
+  en: {
+    'audio-converter': { title: 'Audio converter online — MP3, WAV, FLAC, M4A and WMA' },
+    'light-studio': { title: 'Glow effect generator online — 2D and 3D Light Studio' },
+    'cdr-converter': { title: 'CDR to PDF online — CorelDRAW to SVG, PNG or JPG' },
+    'stem-splitter': { title: 'Stem splitter online — separate vocals, drums and bass with AI, free', keywords: 'stem splitter, vocal remover, separate vocals from music, make instrumental, demucs online, split song into stems' },
+    'image-converter': { title: 'Image converter online — PNG, JPG, WebP, HEIC, TIFF, PSD and more', keywords: 'image converter, convert webp to png, heic to jpg, change image format online, free image converter' },
+    'background-remover': { title: 'Remove background from image online — free, no sign-up', keywords: 'remove background, background remover, remove bg online, transparent background, cut out background free' },
+    compressor: { title: 'Compress image to target size online — free', keywords: 'compress image, reduce image size, compress jpg png, image compressor to kb online' },
+  },
+};
 
-const UPLOAD_CATS = new Set(['image', 'audio', 'ai']);
-
-export function toolHowto(tool, lang) {
-  const upload = UPLOAD_CATS.has(tool.categoryId);
-  if (lang === 'en') {
-    return [
-      upload ? 'Add a file — drag it onto the page or click the upload area. Everything is processed locally in your browser.'
-        : 'Set the parameters — the result updates live as you tweak them.',
-      upload ? 'Adjust the settings and watch the preview update in real time.'
-        : 'Fine-tune colors, size and other options to taste.',
-      'Download the result or copy the code. Nothing is uploaded to a server, so your files stay private.',
-    ];
-  }
-  return [
-    upload ? 'Добавьте файл — перетащите его в окно или нажмите на область загрузки. Всё считается локально в браузере.'
-      : 'Задайте параметры — результат обновляется в реальном времени, пока вы их меняете.',
-    upload ? 'Настройте параметры и следите за предпросмотром — он меняется сразу.'
-      : 'Подберите цвета, размер и другие настройки под себя.',
-    'Скачайте результат или скопируйте код. Файлы не загружаются на сервер — ваши данные остаются приватными.',
-  ];
+export function autoKeywords(title, lang) {
+  const base = String(title).toLowerCase().replace(/[()]/g, '');
+  return lang === 'ru'
+    ? `${base}, онлайн, бесплатно, в браузере, без регистрации, инструмент для дизайнера`
+    : `${base}, online, free, in browser, no sign-up, designer tool`;
 }
 
-// Точечные вопросы под реальный поисковый интент топ-инструментов. Для каждого —
-// 2-3 уникальных Q&A на язык. Они идут первыми в FAQ и делают FAQPage-разметку
-// каждой такой страницы непохожей на остальные (сигнал уникального контента).
+
 const SPECIFIC_FAQS = {
+  'cdr-converter': {
+    ru: [{q:'Что сохраняется в PDF?',a:'В PDF попадает растровая копия первой страницы CDR. Для дальнейшей работы с контурами выберите SVG. Сложные эффекты и шрифты могут отличаться.'},
+      {q:'Чем отличается CRD от CDR?',a:'CDR — рисунок CorelDRAW. CRD может быть картотекой Windows. Из неё читаются текстовые записи MGC и RRG без вложенных объектов.'}],
+    en: [{q:'Is this a vector PDF?',a:'PDF exports a raster copy of the first page. Choose SVG for paths. Fonts and effects may differ.'}],
+  },
+  'light-studio': {
+    ru:[{q:'Как сохранить световой фон?',a:'Выберите палитру и положение камеры. Остановите движение на нужном кадре и нажмите PNG.'}],
+    en:[{q:'How do I save a background?',a:'Choose a palette and camera position. Pause on a frame and select PNG.'}],
+  },
+  'audio-converter': {
+    ru:[{q:'Как извлечь звук из видео?',a:'Добавьте видео и выберите аудиоформат. Будет преобразована первая звуковая дорожка.'},
+      {q:'Можно ли вернуть качество MP3, сохранив во FLAC?',a:'Нет. FLAC сохранит декодированный звук без новых потерь, но уже утраченные детали не вернутся.'}],
+    en:[{q:'How do I extract audio from video?',a:'Choose a video and output format. The first audio stream is converted.'}],
+  },
+  'audio-enhancer': {
+    ru:[{q:'С чего начать обработку подкаста?',a:'Попробуйте бережную обработку речи с целью −16 LUFS. Сравните тихие слова и паузы на одинаковой громкости.'}],
+    en:[{q:'Where do I start with a podcast?',a:'Try the gentle speech preset at −16 LUFS. Compare quiet phrases and pauses at a matched volume.'}],
+  },
   'image-converter': {
     ru: [
       { q: 'Какие форматы поддерживает конвертер?', a: 'PNG, JPG, WebP, AVIF, TIFF, GIF, BMP, ICO, PSD, HEIC, TGA и десятки других — конвертация в любую сторону, в том числе пакетно.' },
@@ -53,11 +93,11 @@ const SPECIFIC_FAQS = {
   'background-remover': {
     ru: [
       { q: 'Как удалить фон с фото бесплатно?', a: 'Загрузите снимок — ИИ-модель отделит объект от фона прямо в браузере. Результат скачивается в PNG с прозрачностью.' },
-      { q: 'Нужен ли интернет после загрузки?', a: 'Модель скачивается один раз, дальше работает офлайн, а само фото никуда не отправляется.' },
+      { q: 'Нужен ли интернет после загрузки?', a: 'Для загрузки модели нужен интернет. Браузер может сохранить её в кеше. Обработка фото происходит локально.' },
     ],
     en: [
       { q: 'How do I remove a background from a photo for free?', a: 'Upload a photo — the AI model separates the subject from the background right in the browser. You get a transparent PNG.' },
-      { q: 'Do I need internet after loading?', a: 'The model downloads once, then works offline, and the photo itself never leaves your device.' },
+      { q: 'Do I need internet after loading?', a: 'The model requires an initial download and may be cached. Photos are processed locally.' },
     ],
   },
   crop: {
@@ -206,10 +246,10 @@ const SPECIFIC_FAQS = {
   },
   'yt-thumbnail': {
     ru: [
-      { q: 'Как скачать превью видео с YouTube?', a: 'Вставьте ссылку на видео — инструмент покажет миниатюру во всех доступных размерах. Ссылка не уходит на сервер.' },
+      { q: 'Как скачать превью видео с YouTube?', a: 'Вставьте ссылку на видео — инструмент покажет миниатюру во всех доступных размерах. Изображения загружаются с YouTube.' },
     ],
     en: [
-      { q: 'How do I download a YouTube thumbnail?', a: 'Paste a video link — the tool shows the thumbnail in every available size. The link never leaves your device.' },
+      { q: 'How do I download a YouTube thumbnail?', a: 'Paste a video link — the tool shows the thumbnail in every available size. Images load directly from YouTube.' },
     ],
   },
   'stem-splitter': {
@@ -234,35 +274,41 @@ const SPECIFIC_FAQS = {
   },
 };
 
+
+export function toolHowto(tool, lang) {
+  return guides[tool.slug]?.[lang] || [tool[lang].desc];
+}
+export function relatedTools(tool, tools) {
+  return (guides[tool.slug]?.related || []).map(slug => tools.find(it => it.slug === slug && it.status === 'ready' && it.listed !== false)).filter(Boolean);
+}
 export function toolFaqs(tool, lang) {
-  const name = tool[lang]?.title || tool.slug;
-  const specific = SPECIFIC_FAQS[tool.slug]?.[lang] || SPECIFIC_FAQS[tool.slug]?.ru;
-
-  if (lang === 'en') {
-    const universal = [
-      { q: `Are my files uploaded to a server?`, a: `No. ${name} runs right in your browser — files never leave your device and nothing is sent anywhere.` },
-      { q: `Is ${name} free?`, a: `Yes, ${name} is completely free — no limits, no watermarks, no hidden fees.` },
-    ];
-    // Для топ-тулов: точечные вопросы + приватность + бесплатность (уникальный набор).
-    // Для остальных — полный универсальный набор из 4 вопросов.
-    if (specific && SPECIFIC_FAQS[tool.slug]?.en) return [...SPECIFIC_FAQS[tool.slug].en, ...universal];
-    return [
-      { q: `Is ${name} free?`, a: `Yes, ${name} is completely free — no limits, no watermarks, no hidden fees.` },
-      { q: 'Are my files uploaded to a server?', a: `No. ${name} runs right in your browser — files never leave your device and nothing is sent anywhere.` },
-      { q: 'Do I need to sign up or install anything?', a: 'No. No sign-up and no installation — just open the page and use it. It even works offline after the first load.' },
-      { q: 'Does it work on a phone?', a: `Yes, ${name} works in the browser on phones, tablets and computers.` },
-    ];
-  }
-
-  const universal = [
-    { q: 'Мои файлы загружаются на сервер?', a: `Нет. «${name}» работает прямо в браузере — файлы не покидают ваше устройство и никуда не отправляются.` },
-    { q: `«${name}» — это бесплатно?`, a: `Да, «${name}» полностью бесплатный: без ограничений, водяных знаков и скрытых платежей.` },
-  ];
-  if (specific && SPECIFIC_FAQS[tool.slug]?.ru) return [...SPECIFIC_FAQS[tool.slug].ru, ...universal];
-  return [
-    { q: `«${name}» — это бесплатно?`, a: `Да, «${name}» полностью бесплатный: без ограничений, водяных знаков и скрытых платежей.` },
-    { q: 'Мои файлы загружаются на сервер?', a: `Нет. «${name}» работает прямо в браузере — файлы не покидают ваше устройство и никуда не отправляются.` },
-    { q: 'Нужна ли регистрация или установка?', a: 'Нет. Ни регистрации, ни установки — просто откройте страницу и пользуйтесь. После первой загрузки работает даже офлайн.' },
-    { q: 'Работает ли на телефоне?', a: `Да, «${name}» работает в браузере телефона, планшета и компьютера.` },
-  ];
+  const name = tool[lang].title;
+  const specific = SPECIFIC_FAQS[tool.slug]?.[lang] || [];
+  const en = lang === 'en';
+  const fallback = {q: en ? 'What can I do with ' + name + '?' : 'Для чего нужен инструмент «' + name + '»?', a: tool[lang].desc};
+  return [...(specific.length ? specific : [fallback]),
+    en ? {q:'Do I need an account?',a:'No, this tool is free to use in the browser. Some features require downloading additional components.'}
+      : {q:'Нужно ли регистрироваться?',a:'Нет. Инструмент бесплатный и работает в браузере. Для отдельных функций потребуется загрузить дополнительные компоненты.'}];
+}
+export function toolMeta(tool, lang, domain) {
+  const en = lang === 'en';
+  const {title, desc} = tool[lang];
+  const override = SEO_TOOLS[lang]?.[tool.slug];
+  const label = override?.title || (title + (en ? ' online' : ' онлайн'));
+  const description = desc.length > 169 ? desc.slice(0,166).replace(/\s+\S*$/, '') + '…' : desc;
+  const path = (en ? '/en' : '') + '/tools/' + tool.slug;
+  return {
+    title: label + ' | Vetor', heading:title, ogTitle:title, description,
+    keywords: override?.keywords || autoKeywords(title,lang),
+    image:'/og/tools/' + tool.slug + (en ? '-en' : '') + '.png',
+    jsonld: [
+      { '@context':'https://schema.org','@type':'WebApplication', name:title, description:desc,
+        applicationCategory: ({audio:'MultimediaApplication',utility:'UtilitiesApplication',mood:'LifestyleApplication'})[tool.categoryId] || 'DesignApplication',
+        operatingSystem:'Web browser', inLanguage:lang, url:domain + path, isAccessibleForFree:true,
+        offers:{'@type':'Offer',price:'0',priceCurrency:'RUB'},provider:{'@type':'Organization',name:'Vetor Studio',url:domain} },
+      { '@context':'https://schema.org','@type':'FAQPage',mainEntity:toolFaqs(tool,lang).map(f=>({
+        '@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a},
+      })) },
+    ],
+  };
 }

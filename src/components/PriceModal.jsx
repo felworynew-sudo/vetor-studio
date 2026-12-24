@@ -1,3 +1,4 @@
+import MonthlyPlans from './MonthlyPlans';
 import QuotePrice from './QuotePrice';
 import { useEffect, useRef } from 'react';
 import DevEditButton from './DevEditButton';
@@ -154,6 +155,7 @@ function PriceModal({ telegram, categories, isOpen, language, pricing, studioEna
             </div>
           </section>
 
+          <MonthlyPlans language={language} source="modal" />
           <section className="price-section">
             <h3>{copy.other}</h3>
             <div className="service-price-list">

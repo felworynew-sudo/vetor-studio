@@ -1,3 +1,4 @@
+import MonthlyPlans from './components/MonthlyPlans';
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import Header from './components/HeaderShell';
 import SearchBar from './components/SearchBar';
@@ -2028,6 +2029,7 @@ function App() {
                 </div>
               </section>
 
+              <MonthlyPlans language={language} source="previews" compact />
               <div className="desktop-tags">
                 <TagFilter
                   language={language}

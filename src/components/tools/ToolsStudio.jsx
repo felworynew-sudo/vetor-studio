@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Component, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   TOOL_CATEGORIES,
   TOOLS,
@@ -6,10 +6,13 @@ import {
   getToolsByCategory,
 } from '../../data/toolsCatalog';
 import { buildToolPath } from '../../utils/routing';
-import { toolHowto, toolFaqs } from '../../utils/toolSeo';
+import { useToolHead } from '../../utils/useToolHead';
+import ToolOffer from './ToolOffer';
+import { toolHowto, toolFaqs, relatedTools } from '../../utils/toolSeo';
 import TipJar from './TipJar';
 import { ToolsApiDocs } from './ToolsApiDocs';
 import '../../styles/tools.css';
+import '../../styles/toolUsability.css';
 
 // РАБОЧЕЕ НАЗВАНИЕ саб-бренда студии инструментов. Меняется в одном месте.
 const STUDIO_NAME = { ru: 'Верстак', en: 'Verstak' };
@@ -18,7 +21,7 @@ const STUDIO_TAGLINE = { ru: 'инструменты от Vetor', en: 'tools by 
 const UI = {
   ru: {
     heroTitle: 'Инструменты для дизайнеров',
-    heroSubtitle: 'Онлайн-инструменты для работы с цветом, изображениями и вектором. Всё считается прямо в браузере — без регистрации и без загрузки файлов на сервер.',
+    heroSubtitle: 'Обработка фото и звука, конвертация документов, шрифты, цвет и 3D. Работайте в браузере без регистрации.',
     search: 'Поиск инструментов…',
     all: 'Все инструменты',
     soon: 'Скоро',
@@ -38,14 +41,14 @@ const UI = {
     vravioTitle: 'VRAVIO — полноценный редактор',
     vravioText: 'Растр, вектор, аудио и видео в одной программе. Выберите среду при создании документа и переключайтесь между ними во вкладках.',
     vravioBtn: 'Открыть редактор',
-    offlineTitle: 'Работает без интернета',
-    offlineText: 'Все инструменты считаются прямо в вашем браузере — файлы никуда не уходят. После первой загрузки страницы обычные инструменты работают офлайн. AI-инструменты один раз скачивают модель (она кешируется браузером), а дальше тоже работают без сети. Чтобы гарантированно иметь всё офлайн: откройте нужные инструменты один раз при интернете — браузер сохранит их в кеш.',
+    offlineTitle: 'Подключение к сети',
+    offlineText: 'Файлы обрабатываются на устройстве. Для загрузки моделей, кодеков и внешних материалов нужен интернет. Браузер может очистить кеш.',
     apiJump: 'Для разработчиков · API для агентов ↓',
     apiAside: 'API для агентов',
   },
   en: {
     heroTitle: 'Tools for designers',
-    heroSubtitle: 'Online tools for color, images, and vector work. Everything runs right in your browser — no sign-up, nothing uploaded to a server.',
+    heroSubtitle: 'Edit photos and audio, convert documents and work with fonts, colors and 3D in your browser. No sign-up needed.',
     search: 'Search tools…',
     all: 'All tools',
     soon: 'Soon',
@@ -65,8 +68,8 @@ const UI = {
     vravioTitle: 'VRAVIO — a full editor',
     vravioText: 'Raster, vector, audio and video in one app. Choose an environment for each document and switch between them in tabs.',
     vravioBtn: 'Open the editor',
-    offlineTitle: 'Works offline',
-    offlineText: 'Every tool runs right in your browser — files never leave your device. After the page loads once, regular tools work offline. AI tools download a model once (cached by the browser) and then work without a network too. To be sure everything is available offline: open the tools you need once while online — the browser will cache them.',
+    offlineTitle: 'Network access',
+    offlineText: 'Files are processed locally. Models, codecs and remote content require a connection. Your browser may clear cached data.',
     apiJump: 'For developers · Agent API ↓',
     apiAside: 'Agent API',
   },
@@ -77,7 +80,8 @@ const ICON_BASE = '/tools/icons/';
 // пока для инструмента не назначена своя иконка.
 function PxIcon({ src, emoji, className = '' }) {
   if (src) {
-    return <img src={`${ICON_BASE}${src}`} alt="" className={`px-icon ${className}`} loading="lazy" draggable="false" />;
+    const block = className === 'tool-card-icon' || className === 'tool-view-icon';
+    return <img src={(block ? '/tools/blocks/' : ICON_BASE) + src} onError={block ? e => { if (e.currentTarget.src.includes('/blocks/')) e.currentTarget.src = ICON_BASE + src; } : undefined} alt="" className={`px-icon ${className}`} loading="lazy" draggable="false" />;
   }
   return <span className={className} aria-hidden="true">{emoji}</span>;
 }
@@ -179,25 +183,35 @@ function ToolsStudio({
       return;
     }
     event.preventDefault();
-    onNavigate?.(path);
+    onNavigate?.(lang === 'en' && path.startsWith('/') && !path.startsWith('/en/') ? (path === '/' ? '/en' : '/en' + path) : path);
   };
 
+  useToolHead(activeTool, lang, ui);
+  const [recents, setRecents] = useState(() => {
+    try {
+      const ids = JSON.parse(localStorage.getItem('vt-recent-tools') || '[]');
+      return Array.isArray(ids) ? ids.filter(slug => TOOLS.some(tool => tool.slug === slug)).slice(0,5) : [];
+    } catch { return []; }
+  });
   useEffect(() => {
-    if (typeof document === 'undefined') return;
-    if (activeTool) {
-      document.title = `${activeTool[lang].title} — ${STUDIO_NAME[lang]}`;
-    } else {
-      document.title = `${STUDIO_NAME[lang]} — ${ui.heroTitle}`;
-    }
-  }, [activeTool, lang, ui.heroTitle]);
+    if (activeTool && activeTool.listed !== false) setRecents(prev => [activeTool.slug, ...prev.filter(s => s !== activeTool.slug)].slice(0,5));
+  }, [activeTool]);
+  useEffect(() => { try { localStorage.setItem('vt-recent-tools',JSON.stringify(recents)); } catch { /* optional */ } }, [recents]);
 
   const filteredTools = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return TOOLS;
-    return TOOLS.filter((tItem) => (
-      `${tItem[lang].title} ${tItem[lang].desc}`.toLowerCase().includes(q)
-    ));
-  }, [search, lang]);
+    const normalize = s => s.toLowerCase().replaceAll('ё','е').replace(/[-/]/g,' ');
+    const words = normalize(search.trim()).split(/\s+/);
+    const aliases = {
+      'audio-converter':'конвертер аудио звук из видео wma ogg aac alac tta webm wavpack',
+      'light-studio':'свет glow radiant wmy wme свечение неон', 'cdr-converter':'корел корелдрав corel draw crd pdf',
+      'stem-splitter':'стемы минусовка разделение вокала vocals instrumental karaoke', 'yt-thumbnail':'ютуб превью обложка youtube thumbnail',
+      'audio-enhancer':'улучшить звук шумоподавление denoise', 'font-pairs':'подобрать шрифты',
+    };
+    return TOOLS.filter(tool => {
+      const haystack = normalize([tool.slug,tool.ru.title,tool.en.title,tool.ru.desc,tool.en.desc,aliases[tool.slug]].join(' '));
+      return words.every(w => haystack.includes(w));
+    });
+  }, [search]);
 
   return (
     <div className={dragging ? 'tools-studio is-dragging' : 'tools-studio'} data-lang={lang}>
@@ -213,7 +227,7 @@ function ToolsStudio({
           >
             {sidebarOpen ? '⟨' : '☰'}
           </button>
-          <a href="/tools" className="tools-brand" onClick={go('/tools')} aria-label={STUDIO_NAME[lang]}>
+          <a href={lang === 'en' ? '/en/tools' : '/tools'} className="tools-brand" onClick={go('/tools')} aria-label={STUDIO_NAME[lang]}>
             <svg className="tools-brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
               <path d="M2 30.976744V15.023256A14 14 0 0 1 30 15.023256V30.976744L23.162791 26.418605L16 30.976744L8.837209 26.418605Z" />
               <path className="tools-brand-eyes" d="M7.534884 13.72093H13.069767V19.255814H7.534884Z M18.930233 13.72093H24.465116V19.255814H18.930233Z" />
@@ -250,7 +264,7 @@ function ToolsStudio({
         {/* Сайдбар с рубриками */}
         <aside className={sidebarOpen ? 'tools-sidebar' : 'tools-sidebar is-hidden'}>
           <a
-            href="/tools"
+            href={lang === 'en' ? '/en/tools' : '/tools'}
             className={!activeTool ? 'tools-side-all is-active' : 'tools-side-all'}
             onClick={go('/tools')}
           >
@@ -297,7 +311,7 @@ function ToolsStudio({
                     return (
                       <li key={tItem.slug}>
                         <a
-                          href={buildToolPath(tItem.slug)}
+                          href={(lang === 'en' ? '/en' : '') + buildToolPath(tItem.slug)}
                           className={cls}
                           onClick={go(buildToolPath(tItem.slug))}
                         >
@@ -324,7 +338,7 @@ function ToolsStudio({
         {/* Основная область */}
         <main className="tools-main">
           {activeTool ? (
-            <ToolView tool={activeTool} lang={lang} ui={ui} onBack={go('/tools')} go={go} />
+            <ToolView key={activeTool.slug} tool={activeTool} lang={lang} ui={ui} onBack={go('/tools')} go={go} />
           ) : (
             <>
               <section className="tools-hero">
@@ -335,7 +349,7 @@ function ToolsStudio({
                   <input
                     type="search"
                     className="tools-search"
-                    placeholder={ui.search}
+                    aria-label={ui.search} placeholder={ui.search}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                   />
@@ -363,6 +377,12 @@ function ToolsStudio({
                 </a>
               </section>
 
+              {!search && recents.length > 0 && <nav className="vt-recent" aria-label={lang === 'ru' ? 'Недавние' : 'Recent'}>
+                <strong>{lang === 'ru' ? 'Недавние' : 'Recent'}</strong>
+                {recents.map(slug => <a key={slug} href={(lang === 'en' ? '/en' : '') + buildToolPath(slug)} onClick={go(buildToolPath(slug))}>{getToolBySlug(slug)[lang].title}</a>)}
+                <button type="button" className="tool-btn small ghost" onClick={() => setRecents([])}>{lang === 'ru' ? 'Очистить' : 'Clear'}</button>
+              </nav>}
+              {search && <p role="status">{lang === 'ru' ? 'Найдено' : 'Results'} · {filteredTools.length} <button type="button" className="tool-btn small ghost" onClick={() => setSearch('')}>{lang === 'ru' ? 'Сбросить поиск' : 'Clear search'}</button></p>}
               {filteredTools.length === 0 ? (
                 <p className="tools-empty">{ui.nothing}</p>
               ) : (
@@ -421,7 +441,7 @@ function ToolCard({ tool, lang, ui, onOpen }) {
     );
   }
   return (
-    <a href={buildToolPath(tool.slug)} className="tool-card" onClick={onOpen}>
+    <a href={(lang === 'en' ? '/en' : '') + buildToolPath(tool.slug)} className="tool-card" onClick={onOpen}>
       <PxIcon src={tool.img} emoji={tool.icon} className="tool-card-icon" />
       <h3>{tool[lang].title}</h3>
       <p>{tool[lang].desc}</p>
@@ -430,14 +450,23 @@ function ToolCard({ tool, lang, ui, onOpen }) {
   );
 }
 
+class ToolBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <p role="alert">{this.props.lang === 'en' ? 'The tool could not start.' : 'Инструмент не запустился.'} <button type="button" className="tool-btn" onClick={() => window.location.reload()}>{this.props.lang === 'en' ? 'Reload' : 'Обновить страницу'}</button></p>;
+  }
+}
+
 function ToolView({ tool, lang, ui, onBack, go }) {
   const ToolComponent = tool.component;
   const howto = toolHowto(tool, lang);
   const faqs = toolFaqs(tool, lang);
-  const related = getToolsByCategory(tool.categoryId).filter((r) => r.status === 'ready' && r.slug !== tool.slug).slice(0, 6);
+  const related = relatedTools(tool, TOOLS);
   return (
-    <div className="tool-view">
-      <a href="/tools" className="tool-back" onClick={onBack}>
+    <div className="tool-view" data-tool={tool.slug}>
+      <a href={lang === 'en' ? '/en/tools' : '/tools'} className="tool-back" onClick={onBack}>
         <img src="/tools/icons/strelka-vlevo.png" alt="" className="px-icon tb-arrow" /> {ui.back}
       </a>
       <header className="tool-view-head">
@@ -450,12 +479,16 @@ function ToolView({ tool, lang, ui, onBack, go }) {
           )}
         </div>
       </header>
-      <Suspense fallback={<div className="tool-loading">…</div>}>
-        {ToolComponent ? <ToolComponent language={lang} go={go} /> : null}
-      </Suspense>
+      <div className="vt-first-step"><span>{howto[0]}</span><a href="#tool-guide" onClick={e => { e.preventDefault(); document.getElementById('tool-guide')?.focus(); }}>{lang === 'ru' ? 'Как пользоваться' : 'How to use'} ↓</a></div>
+      <ToolBoundary lang={lang}>
+        <Suspense fallback={<div className="tool-loading" role="status">{lang === 'ru' ? 'Загрузка…' : 'Loading…'}</div>}>
+          {ToolComponent ? <ToolComponent language={lang} go={go} /> : null}
+        </Suspense>
+      </ToolBoundary>
+      <ToolOffer tool={tool} lang={lang} />
 
       {/* SEO/UX-контент: как пользоваться, FAQ, смежные инструменты. */}
-      <section className="tool-article">
+      <section id="tool-guide" tabIndex={-1} className="tool-article">
         <h2>{lang === 'en' ? 'How to use' : 'Как пользоваться'}</h2>
         <ol className="tool-howto">{howto.map((step, i) => <li key={i}>{step}</li>)}</ol>
 
@@ -475,7 +508,7 @@ function ToolView({ tool, lang, ui, onBack, go }) {
             <ul className="tool-related">
               {related.map((r) => (
                 <li key={r.slug}>
-                  <a href={buildToolPath(r.slug)} onClick={go(buildToolPath(r.slug))}>
+                  <a href={(lang === 'en' ? '/en' : '') + buildToolPath(r.slug)} onClick={go(buildToolPath(r.slug))}>
                     <PxIcon src={r.img} emoji={r.icon} className="tools-side-icon" /> {r[lang].title}
                   </a>
                 </li>

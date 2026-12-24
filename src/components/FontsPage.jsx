@@ -1,3 +1,4 @@
+import FontProof from './FontProof';
 import ImageWithFallback from './ImageWithFallback';
 import DevEditButton from './DevEditButton';
 import { useState } from 'react';
@@ -78,6 +79,8 @@ function FontsPage({
           </div>
         ) : null}
       </div>
+
+      <FontProof language={language} onBuy={scrollToBuy} />
 
       {fonts.length > 0 ? (
         <div className="fonts-grid">

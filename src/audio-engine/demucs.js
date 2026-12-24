@@ -97,6 +97,24 @@ async function inferSegment(session, ort, chans) {
   }));
 }
 
+// Shift the inference windows, then intersect them with both the clip and
+// the model output. A full-size chunk cannot be read from a positive trim.
+export function stemWindows(length, stride, shifts, random = Math.random) {
+  if (stride <= 0 || stride > SEGMENT || shifts < 1) throw Error('Invalid segment settings');
+  const windows = [];
+  for (let pass = 0; pass < shifts; pass++) {
+    const shift = pass === 0 ? 0 : Math.floor(random() * 0.5 * SR);
+    const padding = Math.max(0, Math.floor((SEGMENT - length) / 2));
+    for (let start = -padding - shift; start < length; start += stride) {
+      const offset = Math.max(0, start);
+      const end = Math.min(length, start + SEGMENT);
+      windows.push({ start, offset, chunkLen:end - offset });
+      if (end === length) break;
+    }
+  }
+  return windows;
+}
+
 // Разделение всего трека: chans — 2 канала 44.1 кГц. Перекрытие 25% и треугольное окно,
 // как apply_model в demucs. shifts > 1 — усреднение по случайным сдвигам (чище, дольше).
 export async function separate(session, ort, chans, { overlap = 0.25, shifts = 1, onProgress, isCancelled } = {}) {
@@ -106,20 +124,13 @@ export async function separate(session, ort, chans, { overlap = 0.25, shifts = 1
   const weight = new Float32Array(SEGMENT);
   const half = Math.floor(SEGMENT / 2);
   for (let i = 0; i < SEGMENT; i += 1) weight[i] = (i <= half ? i + 1 : SEGMENT - i) / (half + 1);
-  const maxShift = Math.floor(0.5 * SR);
-  const perShift = Math.ceil(length / stride);
-  const total = perShift * shifts; let done = 0;
+  const windows = stemWindows(length, stride, shifts);
+  const total = windows.length;
+  let done = 0;
   const seg = [new Float32Array(SEGMENT), new Float32Array(SEGMENT)];
-
-  // веса окна не зависят от сдвига — все проходы копим прямо в out и делим в конце
   const wsum = new Float32Array(length);
-  for (let sh = 0; sh < shifts; sh += 1) {
-    const shift = shifts > 1 ? Math.floor(Math.random() * maxShift) : 0;
-    for (let offset = 0; offset < length; offset += stride) {
+  for (const { start, offset, chunkLen } of windows) {
       if (isCancelled?.()) throw new Error('cancelled');
-      const chunkLen = Math.min(SEGMENT, length - offset);
-      // как TensorChunk.padded: окно SEGMENT вокруг куска, края — нули; сдвиг — как в demucs shifts
-      const start = offset - Math.floor((SEGMENT - chunkLen) / 2) - shift;
       for (let c = 0; c < 2; c += 1) {
         const src = chans[c]; const dst = seg[c];
         for (let i = 0; i < SEGMENT; i += 1) { const k = start + i; dst[i] = k >= 0 && k < length ? src[k] : 0; }
@@ -130,17 +141,16 @@ export async function separate(session, ort, chans, { overlap = 0.25, shifts = 1
       for (let s = 0; s < SOURCES.length; s += 1) {
         for (let c = 0; c < 2; c += 1) {
           const a = out[s][c]; const ys = y[s][c];
-          for (let i = 0; i < chunkLen; i += 1) a[offset + i] += weight[i] * ys[trim + i];
+          for (let i = 0; i < chunkLen; i += 1) a[offset + i] += weight[trim + i] * ys[trim + i];
         }
       }
-      if (sh === 0) for (let i = 0; i < chunkLen; i += 1) wsum[offset + i] += weight[i];
+      for (let i = 0; i < chunkLen; i += 1) wsum[offset + i] += weight[trim + i];
       done += 1; onProgress?.(done, total);
-    }
   }
   for (let s = 0; s < SOURCES.length; s += 1) {
     for (let c = 0; c < 2; c += 1) {
       const o = out[s][c];
-      for (let i = 0; i < length; i += 1) o[i] /= wsum[i] * shifts;
+      for (let i = 0; i < length; i += 1) o[i] /= wsum[i];
     }
   }
   return Object.fromEntries(SOURCES.map((name, s) => [name, out[s]]));

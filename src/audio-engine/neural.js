@@ -7,7 +7,7 @@
 // Обе модели работают на 48 кГц, моно-кадрами.
 
 import { resample } from './dsp.js';
-import { modelFetch, withMirrorRetry } from '../utils/modelMirror';
+import { modelFetch, withMirrorRetry } from '../utils/modelMirror.js';
 
 const CACHE = 'vetor-audio-models-v1';
 // Алгоритмическая задержка DFN3 (STFT 960/480 + lookahead), измерена кросс-корреляцией на речи.

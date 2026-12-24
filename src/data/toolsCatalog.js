@@ -12,6 +12,8 @@ const studioTab = (tab) => lazy(() => import('../components/tools/CssStudio').th
 })));
 
 const READY_COMPONENTS = {
+  'light-studio': lazy(() => import('../components/tools/LightStudio')),
+  'cdr-converter': lazy(() => import('../components/tools/CdrConverter')),
   'image-converter': lazy(() => import('../components/tools/ImageConverter')),
   'color-converter': lazy(() => import('../components/tools/ColorConverter')),
   'contrast-checker': lazy(() => import('../components/tools/ContrastChecker')),

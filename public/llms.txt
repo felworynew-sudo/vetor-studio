@@ -26,15 +26,15 @@ const tool = tools.find((item) => item.slug === "background-remover");
 - image — Изображения / Images (28)
 - color — Цвет / Color (11)
 - svg — SVG и вектор / SVG & vector (6)
-- generators — Генераторы / Generators (18)
+- generators — Генераторы / Generators (19)
 - ai — AI-инструменты / AI tools (9)
 - audio — Аудио / Audio (12)
-- utility — Утилиты / Utilities (8)
+- utility — Утилиты / Utilities (9)
 - mood — Для настроения / Just for fun (3)
 
 ## Инструменты
 
-- [Конвертер изображений](https://vetor-studio.ru/tools/image-converter): Любой формат в любой: PNG, JPG, WebP, AVIF, TIFF, GIF, BMP, ICO, PSD, TGA и десятки других. Пакетно, в браузере.
+- [Конвертер изображений](https://vetor-studio.ru/tools/image-converter): Конвертируйте изображения пакетно в браузере. Работайте с PNG, JPG, WebP, AVIF, TIFF, GIF, BMP, ICO, PSD и TGA.
 - [Компрессор изображений](https://vetor-studio.ru/tools/compressor): Сжимает фото кодеками Squoosh (AVIF, WebP, MozJPEG, OxiPNG) до нужного размера в КБ или по качеству. Пакетно, ZIP, сравнение до/после.
 - [Пикселизатор](https://vetor-studio.ru/tools/pixelizer): Превращает картинку в пиксель-арт по соседним пикселям (без размытия) + палитра. Экспорт в PNG и SVG-вектор.
 - [Квантизатор / постеризатор](https://vetor-studio.ru/tools/quantizer): Сокращает изображение до 2–64 цветов: палитра Wu/NeuQuant/RGBQuant или готовая, дизеринг по желанию. Для печати, шелкографии, пиксель-арта и векторизации.
@@ -89,23 +89,23 @@ const tool = tools.find((item) => item.slug === "background-remover");
 - [AI-детектор и экспертиза фото](https://vetor-studio.ru/tools/ai-detector): Ищет признаки генерации: метки C2PA, параметры нейросетей в файле, EXIF, несостыковки, ELA-карту и мнение классификатора — без фальшивых процентов.
 - [Диктофон](https://vetor-studio.ru/tools/voice-recorder): Запись с микрофона с паузой и уровнем звука, прослушивание и экспорт в WAV или MP3. Локально.
 - [Лофи-радио](https://vetor-studio.ru/tools/lofi-radio): Фоновая лофи-музыка для работы: старт/стоп, громкость и плавные переходы между треками.
-- [Улучшение аудио](https://vetor-studio.ru/tools/audio-enhancer): DeepFilterNet3, удаление эха комнаты, восстановление клиппинга и щелчков, режимы для музыки и AI-треков (Suno/Udio), мастеринг по референсу, true-peak лимитер. Диагностика файла, A/B, локально.
-- [Разделение на стемы](https://vetor-studio.ru/tools/stem-splitter): Вокал, барабаны, бас и остальное — нейросеть Demucs v4 прямо в браузере. Дочистка от просачивания и шума, микшер с соло, минус, WAV/MP3 и ZIP.
+- [Улучшение аудио](https://vetor-studio.ru/tools/audio-enhancer): Очистите голос от шума и эха, выровняйте громкость подкаста и сравните с оригиналом. Доступны диагностика, контроль пиков и экспорт.
+- [Разделение на стемы](https://vetor-studio.ru/tools/stem-splitter): Demucs разделяет запись на вокал, барабаны, бас и остальные инструменты. Сохраните минус, свой микс или дорожки WAV и MP3 в ZIP.
 - [Обрезка аудио](https://vetor-studio.ru/tools/audio-trimmer): Волновая форма, выбор фрагмента ручками, фейды, экспорт WAV. Локально.
 - [Нарезка аудио](https://vetor-studio.ru/tools/audio-slicer): Разрезать трек, микс или запись на части: по паузам с настройкой, равными кусками или по списку таймкодов с названиями. Зум, резы на лету клавишей S, ZIP. Локально.
 - [Эквалайзер](https://vetor-studio.ru/tools/audio-equalizer): 10 полос с живым спектром, пресеты (голос, жанры, под устройство), параметрический режим, срезы HP/LP. Звук меняется на лету; экспорт в исходном формате. Локально.
 - [Удалить тишину из аудио](https://vetor-studio.ru/tools/silence-remover): Вырезает паузы из подкастов, голосовых и лекций или укорачивает их до нужной длины. Автопорог, подсветка пауз на волне, стыки без щелчков, экспорт MP3/WAV.
 - [Картинка волны из аудио](https://vetor-studio.ru/tools/waveform-image): Превращает трек или голос в картинку звуковой волны: столбики, зеркало, линия, точки, градиент, прозрачный фон. Экспорт PNG и вектором SVG — для обложек и мерча.
 - [Многодорожечный редактор](https://vetor-studio.ru/tools/multitrack): Несколько дорожек на таймлинии: тащите клипы, режьте, громкость/панорама/фейды/эквалайзер на каждую. Сведение в WAV и MP3. Всё локально.
-- [Конвертер аудио](https://vetor-studio.ru/tools/audio-converter): Любой формат (WAV, MP3, OGG, FLAC, M4A, AAC) в WAV или MP3 с выбором битрейта. Пакетно, в браузере.
+- [Аудиоконвертер](https://vetor-studio.ru/tools/audio-converter): 31 вариант вывода аудио. Конвертируйте в MP3, WAV, FLAC, M4A, AIFF, WMA и Opus, извлекайте звук из видео и скачивайте файлы в ZIP.
 - [Редактор тегов аудио](https://vetor-studio.ru/tools/audio-metadata): Теги MP3, FLAC, M4A, OGG, Opus, WAV: название, исполнитель, альбом, трек, жанр, текст песни, обложка. Тех. информация о файле и полная очистка тегов — без перекодирования.
 - [Обложка из аудиофайла](https://vetor-studio.ru/tools/cover-art-extractor): Достаёт вшитые обложки и буклеты из MP3, FLAC, M4A, OGG, Opus, WMA в исходном качестве. Пакетно — хоть весь альбом, ZIP одним файлом.
-- [Превью с YouTube](https://vetor-studio.ru/tools/yt-thumbnail): Скачивает миниатюру видео по ссылке во всех размерах. Ссылка не уходит на сервер.
+- [Превью с YouTube](https://vetor-studio.ru/tools/yt-thumbnail): Вставьте ссылку на YouTube и скачайте обложку ролика в доступном разрешении. Миниатюры запрашиваются напрямую у YouTube.
 - [Счётчик правок](https://vetor-studio.ru/tools/karma-counter): Шуточный трекер правок от клиента с ачивками. Хранится локально.
 - [CSS-студия: тени, стекло, узоры, блобы](https://vetor-studio.ru/tools/css-studio): Фон, узор, блоб, матовое стекло и многослойная тень в одном живом превью — как на сайте. Код CSS и Tailwind, SVG узоров и блобов.
-- [Генератор теней (box-shadow)](https://vetor-studio.ru/tools/box-shadow): Многослойные CSS-тени с живым предпросмотром и готовым кодом в клик. inset, разброс, цвет. (скоро)
-- [Glassmorphism (матовое стекло)](https://vetor-studio.ru/tools/glassmorphism): CSS-эффект матового стекла: размытие, прозрачность, насыщенность, граница. Предпросмотр + код. (скоро)
-- [Генератор SVG-блобов](https://vetor-studio.ru/tools/blob): Плавные органические формы для фонов и украшений. Реролл, цвет или градиент, экспорт SVG. (скоро)
+- [Генератор теней (box-shadow)](https://vetor-studio.ru/tools/box-shadow): Многослойные CSS-тени с живым предпросмотром и готовым кодом в клик. inset, разброс, цвет.
+- [Glassmorphism (матовое стекло)](https://vetor-studio.ru/tools/glassmorphism): CSS-эффект матового стекла: размытие, прозрачность, насыщенность, граница. Предпросмотр + код.
+- [Генератор SVG-блобов](https://vetor-studio.ru/tools/blob): Плавные органические формы для фонов и украшений. Реролл, цвет или градиент, экспорт SVG.
 - [Дуотон](https://vetor-studio.ru/tools/duotone): Перекрашивает фото в два или три цвета по яркости (дуотон/тритон) с чистыми переходами в OKLab. Пресеты, экспорт PNG в полном размере и LUT .cube.
 - [Gradient Map](https://vetor-studio.ru/tools/gradient-map): Перекрашивает фото по яркости через многоцветный градиент: пресеты, свои точки или градиент из другого фото. Экспорт PNG, CSS и LUT .cube.
 - [Мокап с перспективой](https://vetor-studio.ru/tools/mockup-perspective): Вставляет дизайн в фото сцены по 4 углам: билборд, экран, плакат, стена. Перспектива по гомографии, сглаженные края, режим «сохранить свет» для теней и фактуры.
@@ -114,7 +114,7 @@ const tool = tools.find((item) => item.slug === "background-remover");
 - [Normal / Height / AO карты (PBR)](https://vetor-studio.ru/tools/pbr-maps): Фото поверхности → Normal (OpenGL/DirectX), Height, Ambient Occlusion и Roughness с живым 3D-превью. Для Blender, Unity, Unreal, three.js. ZIP одним файлом.
 - [Спрайт-шит](https://vetor-studio.ru/tools/sprite-sheet): Собирает кадры в атлас + JSON (TexturePacker: Phaser, PixiJS) и CSS-спрайт: обрезка прозрачных полей, отступы, степень двойки, превью анимации. И обратно — нарезка шита на кадры.
 - [Контакт-лист](https://vetor-studio.ru/tools/contact-sheet): Десятки фото → листы-сетки с подписями и нумерацией: A4/A3/Letter, колонки, зазоры, заголовок, тёмный фон. Экспорт PNG и многостраничный PDF.
-- [Генератор паттернов](https://vetor-studio.ru/tools/pattern-gen): Бесшовные SVG-узоры: точки, сетка, полоски, клетка, волны, треугольники. CSS и SVG в клик. (скоро)
+- [Генератор паттернов](https://vetor-studio.ru/tools/pattern-gen): Бесшовные SVG-узоры: точки, сетка, полоски, клетка, волны, треугольники. CSS и SVG в клик.
 - [Mesh-градиент](https://vetor-studio.ru/tools/mesh-gradient): Настоящий меш-градиент на WebGL: точки тянутся мышью, смешивание в OKLab, искажение, зерно, анимация, гармонии. Экспорт до 4K, CSS и SVG.
 - [Cubic-bezier редактор](https://vetor-studio.ru/tools/cubic-bezier): Кривая плавности для transition/animation: тяните точки, смотрите живую анимацию, забирайте CSS.
 - [CRT / глитч эффект](https://vetor-studio.ru/tools/crt-glitch): CRT и глитч на видеокарте: кривизна кинескопа, скан-линии, RGB-маска, свечение, RGB-сдвиг, глитч-блоки. Полное разрешение, анимация, PNG и видео WebM.
@@ -129,5 +129,7 @@ const tool = tools.find((item) => item.slug === "background-remover");
 - [Font Lab — всё о шрифте](https://vetor-studio.ru/tools/font-lab): Имена, лицензия, метрики, покрытие кириллицы и латиницы, OpenType-фичи с живым включением, вариативные оси, все глифы с экспортом в SVG. На fontkit, локально.
 - [Вариативные шрифты — песочница](https://vetor-studio.ru/tools/variable-fonts): Автоматически читает оси wght, wdth, slnt, opsz и собственные, крутит и анимирует их, показывает начертания и водопад кеглей, выдаёт готовый CSS.
 - [Подбор пар шрифтов](https://vetor-studio.ru/tools/font-pairs): Подбирает пары шрифтов для заголовков и текста по метрикам: высота строчных, ширина, контраст штрихов, сочетание классов. 50 шрифтов Google Fonts с кириллицей, готовый CSS.
+- [Студия света](https://vetor-studio.ru/tools/light-studio): Генератор свечения и световых фонов. Настройте лучи, фактуру, палитру и камеру в 2D или 3D и сохраните кадр в PNG.
+- [CDR в PDF, SVG, PNG и JPG](https://vetor-studio.ru/tools/cdr-converter): Откройте первую страницу CorelDRAW онлайн и сохраните SVG, PNG, JPG или растровый PDF. Текстовые картотеки Windows CRD можно выгрузить в PDF и TXT.
 
-Всего инструментов: 95 (готово: 91, скоро: 4).
+Всего инструментов: 97 (готово: 97, скоро: 0).

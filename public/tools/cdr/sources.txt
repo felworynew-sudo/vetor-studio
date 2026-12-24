@@ -1,0 +1,16 @@
+CorelDRAW import
+https://github.com/nobbs/go-libcdr/tree/57427ba5c758239f1debf10ca6034a7955227c73
+cdr2svg.wasm (unmodified). See LICENSE, NOTICE and native-shim-NOTICE.
+NOTICE includes the source URLs for the linked libraries.
+
+WASI shim 0.4.2
+https://github.com/bjorn3/browser_wasi_shim
+See wasi-LICENSE-MIT.txt and wasi-LICENSE-APACHE.txt.
+
+DOMPurify 3.5.2
+https://github.com/cure53/DOMPurify/tree/3.5.2
+See DOMPurify-LICENSE.txt.
+
+Cardfile text layout
+https://old-file-viewer.bobpritchett.com/docs/cardfile-format/
+https://historylabs.dev/legacy-formats/cardfile/

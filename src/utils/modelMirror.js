@@ -10,8 +10,8 @@
 // уйдёт на оригинал. Ключи кэша браузера остаются прежними (оригинальные URL).
 // Модуль без DOM: работает и в воркерах.
 
-import manifest from '../data/model-mirror.json';
-import { createSha256 } from './sha256';
+import manifest from '../data/model-mirror.json' with { type: 'json' };
+import { createSha256 } from './sha256.js';
 
 const MIRROR = manifest.base;
 const FILES = manifest.files || {};

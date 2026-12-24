@@ -1,3 +1,4 @@
+import MonthlyPlans from './MonthlyPlans';
 import ImageWithFallback from './ImageWithFallback';
 import DevEditButton from './DevEditButton';
 import { withBase } from '../utils/format';
@@ -180,6 +181,7 @@ function PriceCategoriesPage({
         })}
       </div>
 
+      <MonthlyPlans language={language} source="price" />
       <section className="price-faq surface-panel" aria-label={language === 'ru' ? 'Частые вопросы' : 'FAQ'}>
         <h2>{language === 'ru' ? 'Частые вопросы' : 'Frequently asked questions'}</h2>
         <div className="price-faq-list">

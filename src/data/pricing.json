@@ -124,13 +124,47 @@
     }
   ],
   "footerNote": {
-    "ruText": "Цены указаны для личных брендов, контентных проектов и каналов малого/среднего масштаба. Для серийной работы, постоянного сопровождения и крупных запусков расчёт делается отдельно.",
-    "enText": "Prices apply to personal brands, content projects, and small to mid-size channels. Ongoing support, batch production, and major launches are quoted separately."
+    "ruText": "Цены указаны для личных брендов, контентных проектов и каналов малого/среднего масштаба. Объём сверх пакета и крупные запуски обсудим отдельно.",
+    "enText": "Prices apply to personal brands, content projects, and small to mid-size channels. Extra work and major launches are quoted separately."
   },
   "contact": {
     "ruLabel": "Связаться",
     "enLabel": "Contact",
     "url": "https://t.me/m/HtXmAbGXYmYy",
     "color": "#229ED9"
-  }
+  },
+  "monthly": [
+    {
+      "id": "start",
+      "ruName": "Старт",
+      "enName": "Start",
+      "ruDescription": "4 стандартных превью",
+      "enDescription": "4 standard thumbnails",
+      "price": "7 600 ₽"
+    },
+    {
+      "id": "creator",
+      "ruName": "Автор",
+      "enName": "Creator",
+      "ruDescription": "4 CTR-превью",
+      "enDescription": "4 CTR thumbnails",
+      "price": "12 800 ₽"
+    },
+    {
+      "id": "production",
+      "ruName": "Продакшн",
+      "enName": "Production",
+      "ruDescription": "8 CTR-превью",
+      "enDescription": "8 CTR thumbnails",
+      "price": "25 600 ₽"
+    },
+    {
+      "id": "studio",
+      "ruName": "Студия",
+      "enName": "Studio",
+      "ruDescription": "12 превью и сопровождение",
+      "enDescription": "12 thumbnails and ongoing support",
+      "price": "от 38 400 ₽"
+    }
+  ]
 }

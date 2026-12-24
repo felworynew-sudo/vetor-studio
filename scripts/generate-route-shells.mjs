@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { toolFaqs } from '../src/utils/toolSeo.js';
+import { toolFaqs, toolMeta, relatedTools, toolHowto, autoKeywords } from '../src/utils/toolSeo.js';
 
 const projectRoot = process.cwd();
 const distDir = path.join(projectRoot, 'dist');
@@ -369,53 +369,6 @@ const CATEGORY_META = {
 // Ключевое преимущество студии перед облачными конвертерами: обработка идёт в
 // браузере, файлы НЕ загружаются на сервер. Это и SEO-ключ, и УТП — выносим в
 // title/description каждого инструмента.
-const TOOL_USP = {
-  ru: 'Работает прямо в браузере — бесплатно, без регистрации и загрузки файлов на сервер.',
-  en: 'Runs right in your browser — free, no sign-up, nothing uploaded to a server.',
-};
-
-// Ручные SEO-заголовки/описания/ключи под реальные поисковые запросы для
-// высокочастотных инструментов (RU-рынок первичен). Остальные — по шаблону.
-const SEO_TOOLS = {
-  ru: {
-    'image-converter': { title: 'Конвертер изображений онлайн — PNG, JPG, WebP, HEIC, TIFF, PSD и др.', keywords: 'конвертер изображений, конвертировать webp в png, jpg в png, heic в jpg, конвертер картинок онлайн, изменить формат изображения' },
-    'stem-splitter': { title: 'Разделить песню на вокал и минус онлайн — стемы нейросетью бесплатно', keywords: 'разделить песню на дорожки, отделить вокал от музыки, сделать минус онлайн, разделение на стемы, demucs онлайн, убрать голос из песни' },
-    compressor: { title: 'Сжать изображение до нужного размера онлайн — бесплатно', keywords: 'сжать изображение, сжать фото онлайн, уменьшить размер картинки, сжать jpg, сжать png, компрессор изображений до кб' },
-    'background-remover': { title: 'Удалить фон с фото онлайн — бесплатно, без регистрации', keywords: 'удалить фон, убрать фон с фото, удалить фон онлайн, вырезать фон, фон прозрачный онлайн бесплатно' },
-    upscaler: { title: 'Увеличить изображение без потери качества онлайн (AI)', keywords: 'увеличить изображение, апскейл фото, улучшить качество фото, увеличить картинку без потери качества, ai upscale' },
-    'photo-restore': { title: 'Реставрация старых фото онлайн (AI) — восстановить лица и улучшить качество', keywords: 'реставрация старых фото, восстановить старое фото, улучшить качество старого фото, восстановление лиц онлайн, restoreformer, real-esrgan онлайн, оживить старое фото' },
-    'color-converter': { title: 'Конвертер цветов онлайн — HEX, RGB, HSL, CMYK', keywords: 'конвертер цветов, hex в rgb, rgb в hex, перевести цвет в hex, hsl, cmyk онлайн' },
-    'contrast-checker': { title: 'Проверка контраста цветов онлайн (WCAG) — бесплатно', keywords: 'проверка контраста, контраст текста и фона, wcag контраст, контрастность цветов онлайн, доступность цвета' },
-    'palette-extractor': { title: 'Извлечь палитру цветов из изображения онлайн', keywords: 'палитра из фото, извлечь цвета из картинки, определить цвета изображения, подбор палитры онлайн' },
-    'favicon-generator': { title: 'Генератор favicon онлайн — иконки сайта из картинки бесплатно', keywords: 'генератор favicon, сделать favicon, иконка сайта, favicon из png, favicon ico онлайн' },
-    'qr-generator': { title: 'Генератор QR-кода онлайн — создать QR бесплатно, с цветом', keywords: 'генератор qr кода, создать qr код, qr код онлайн, сделать qr, qr код с цветом бесплатно' },
-    crop: { title: 'Обрезать фото онлайн — кадрирование с пропорциями бесплатно', keywords: 'обрезать фото, кадрировать изображение, обрезка фото онлайн, обрезать картинку 1:1 16:9, кроп онлайн' },
-    watermark: { title: 'Водяной знак на фото онлайн — наложить логотип пакетно', keywords: 'водяной знак, наложить водяной знак, watermark онлайн, вотермарк на фото, защитить фото логотипом' },
-    'color-grade': { title: 'Цветокоррекция фото онлайн — экспозиция, контраст, резкость', keywords: 'цветокоррекция онлайн, обработать фото, коррекция цвета, экспозиция контраст резкость, редактор фото онлайн' },
-    'box-shadow': { title: 'Генератор CSS box-shadow онлайн — тени с кодом', keywords: 'генератор теней css, box-shadow generator, css тень, сгенерировать тень css онлайн' },
-    'gradient-generator': { title: 'Генератор CSS-градиентов онлайн — код градиента в клик', keywords: 'генератор градиентов css, css gradient, сделать градиент онлайн, линейный радиальный градиент код' },
-    glassmorphism: { title: 'Генератор glassmorphism (матовое стекло) CSS онлайн', keywords: 'glassmorphism generator, матовое стекло css, эффект стекла, frosted glass css онлайн' },
-    'image-metadata': { title: 'Удалить метаданные (EXIF) из фото онлайн — очистка C2PA/AI-меток', keywords: 'удалить метаданные, очистить exif, удалить exif из фото, убрать geo из фото, удалить c2pa ai метки' },
-    'pixel-generator': { title: 'Генератор пиксель-арт спрайтов онлайн (бета) — иконки и спрайты по тексту', keywords: 'генератор пиксель арт, нейросеть пиксель арт, генератор спрайтов, pixel art generator, пиксельные иконки для игр, спрайты для игры онлайн' },
-    pixelizer: { title: 'Пикселизатор онлайн — сделать пиксель-арт из фото + вектор', keywords: 'пикселизатор, сделать пиксель арт, pixel art из фото, пикселизация изображения онлайн, пиксель в вектор' },
-    duotone: { title: 'Дуотон онлайн — перекрасить фото в два цвета бесплатно', keywords: 'дуотон, duotone онлайн, фото в два цвета, эффект duotone, двухцветное фото' },
-    'mesh-gradient': { title: 'Генератор mesh-градиента онлайн — CSS и PNG', keywords: 'mesh gradient generator, меш градиент, многоцветный градиент css, сетчатый градиент онлайн' },
-  },
-  en: {
-    'stem-splitter': { title: 'Stem splitter online — separate vocals, drums and bass with AI, free', keywords: 'stem splitter, vocal remover, separate vocals from music, make instrumental, demucs online, split song into stems' },
-    'image-converter': { title: 'Image converter online — PNG, JPG, WebP, HEIC, TIFF, PSD and more', keywords: 'image converter, convert webp to png, heic to jpg, change image format online, free image converter' },
-    'background-remover': { title: 'Remove background from image online — free, no sign-up', keywords: 'remove background, background remover, remove bg online, transparent background, cut out background free' },
-    compressor: { title: 'Compress image to target size online — free', keywords: 'compress image, reduce image size, compress jpg png, image compressor to kb online' },
-  },
-};
-
-function autoKeywords(title, lang) {
-  const base = String(title).toLowerCase().replace(/[()]/g, '');
-  return lang === 'ru'
-    ? `${base}, онлайн, бесплатно, в браузере, без регистрации, инструмент для дизайнера`
-    : `${base}, online, free, in browser, no sign-up, designer tool`;
-}
-
 function collectMeta(lang, { videos, music, blog, gallery, tags, tools = [], absoluteImage, domain }) {
   const meta = new Map();
 
@@ -554,48 +507,7 @@ function collectMeta(lang, { videos, music, blog, gallery, tags, tools = [], abs
     if (tool.status !== 'ready') continue;
     const pathname = `/tools/${tool.slug}`;
     if (meta.has(pathname)) continue;
-    const title = tool[lang]?.title || tool.slug;
-    const desc = tool[lang]?.desc || '';
-    const usp = TOOL_USP[lang];
-    const override = SEO_TOOLS[lang]?.[tool.slug];
-    // SEO-title: ручной оверрайд ИЛИ шаблон с интент-ключами и понятным брендом.
-    const seoTitle = override?.title
-      ? `${override.title} — Vetor`
-      : t(lang, `${title} онлайн — бесплатно, в браузере | Vetor`, `${title} online — free, in your browser | Vetor`);
-    // description ≤ ~200 симв.: суть тула + УТП (приватность/бесплатно).
-    const seoDesc = truncate(`${desc} ${usp}`, 200);
-    const keywords = override?.keywords || autoKeywords(title, lang);
-    meta.set(pathname, {
-      title: seoTitle,
-      ogTitle: title,
-      heading: title,
-      description: seoDesc,
-      keywords,
-      toolUsp: usp,
-      // Уникальная OG-картинка на тул (генерит scripts/generate-tool-og.mjs).
-      // Путь с подпапкой не матчится localizeOg — задаём локализацию явно здесь.
-      image: lang === 'ru' ? `/og/tools/${tool.slug}.png` : `/og/tools/${tool.slug}-en.png`,
-      jsonld: [
-        {
-          '@context': 'https://schema.org',
-          '@type': 'WebApplication',
-          name: title,
-          description: desc,
-          applicationCategory: 'DesignApplication',
-          operatingSystem: 'Web browser',
-          url: `${domain}${lang === 'en' ? '/en' : ''}${pathname}`,
-          offers: { '@type': 'Offer', price: '0', priceCurrency: 'RUB' },
-          provider: { '@type': 'Organization', name: 'Vetor Studio', url: domain },
-        },
-        {
-          '@context': 'https://schema.org',
-          '@type': 'FAQPage',
-          mainEntity: toolFaqs(tool, lang).map((f) => ({
-            '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a },
-          })),
-        },
-      ],
-    });
+    meta.set(pathname, toolMeta(tool,lang,domain));
   }
 
   return meta;
@@ -777,7 +689,8 @@ async function main() {
     if (Array.isArray(m?.jsonld)) {
       // BlogPosting тегируем id="article" — клиент (App.jsx) заменит его при JS.
       for (const entry of m.jsonld) {
-        ld.push(entry?.['@type'] === 'BlogPosting' ? { id: 'article', data: entry } : entry);
+        ld.push(logicalPath.startsWith('/tools/') ? { id:'tool-' + entry['@type'], data:entry } :
+          entry?.['@type'] === 'BlogPosting' ? { id: 'article', data: entry } : entry);
       }
     }
     if (logicalPath === '/about') {
@@ -806,6 +719,20 @@ async function main() {
       const rows = [...prices.thumbnailSegments, ...(logicalPath === '/price' ? [...prices.services, ...prices.channelPackages] : [])];
       extraHtml = '<ul>' + rows.map(row => '<li>' + escText(lang === 'ru' ? row.ruName : row.enName)
         + ' — ' + escText(row.price) + '</li>').join('') + '</ul>';
+    }
+    if (logicalPath === '/price' || logicalPath === '/previews') {
+      extraHtml += '<h2>' + t(lang,'Превью на месяц','Monthly thumbnails') + '</h2><ul>' + (prices.monthly || []).map(row =>
+        '<li>' + escText(row[lang + 'Name'] + ' · ' + row[lang + 'Description'] + ' · ' + (lang === 'en' ? row.price.replace('от ','from ') : row.price)) + '</li>').join('') + '</ul>';
+    }
+    const currentTool = logicalPath.startsWith('/tools/') && tools.find(x => '/tools/' + x.slug === logicalPath);
+    if (currentTool) {
+      const list = relatedTools(currentTool, tools);
+      extraHtml = '<h2>' + t(lang,'Как пользоваться','How to use') + '</h2><ol>' +
+        toolHowto(currentTool, lang).map(s => '<li>' + escText(s) + '</li>').join('') + '</ol>' +
+        '<h2>' + t(lang,'Вопросы и ответы','FAQ') + '</h2>' +
+        toolFaqs(currentTool,lang).map(f => '<h3>' + escText(f.q) + '</h3><p>' + escText(f.a) + '</p>').join('') +
+        '<h2>' + t(lang,'Похожие инструменты','Related tools') + '</h2><ul>' +
+        list.map(item => '<li><a href="' + escAttr(withLang('/tools/' + item.slug)) + '">' + escText(item[lang].title) + '</a></li>').join('') + '</ul>';
     }
     if (logicalPath === '/tools') {
       const ready = tools.filter((tool) => tool.status === 'ready' && tool.listed !== false);

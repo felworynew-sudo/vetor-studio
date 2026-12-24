@@ -47,6 +47,10 @@ export function plan(a, mode, opts = {}) {
   const speechLike = kind === 'voice' || kind === 'podcast' || kind === 'restore';
   const restore = kind === 'restore';
 
+  // Skip digital silence and sub-audible floors instead of lifting them into hiss.
+  if (Number.isFinite(a.samplePeakDb) && a.samplePeakDb <= -84 || a.samplePeakDb === -Infinity) {
+    return { kind, steps };
+  }
   steps.push({ id: 'dc' });
   if (a.hum && on(opts.dehum, true)) steps.push({ id: 'hum', f0: a.hum.hz });
   if (on(opts.declip, a.clipping.ratio > (speechLike ? 0.0003 : 0.0001))) steps.push({ id: 'declip', level: a.clipping.level });
@@ -81,7 +85,7 @@ export function plan(a, mode, opts = {}) {
     // огибающей — это просто тихие места трека
     const hiss = a.snrDb > 25 && a.noiseFloorDb > -62 && a.snrDb < 48;
     if (on(opts.denoise, hiss)) steps.push({ id: 'spectral-denoise', reductionDb: Math.round(6 * k), fMin: 2000 });
-    if (kind === 'ai') steps.push({ id: 'spectral-denoise', reductionDb: Math.round(4 * k), fMin: 9000, label: 'fizz' });
+    if (kind === 'ai' && opts.denoise !== 'off' && nyq > 9500 && !steps.some(s => s.id === 'spectral-denoise')) steps.push({ id: 'spectral-denoise', reductionDb: Math.round(4 * k), fMin: 9000, label: 'fizz' });
     const resDepth = kind === 'ai' ? 0.55 * k : a.resonances > 6 ? 0.22 * k : 0;
     if (resDepth > 0) steps.push({ id: 'resonance', depth: resDepth });
     const bweAuto = a.bandLimited && a.cutoffHz > 7000 && a.cutoffHz <= 16500 && a.cutoffHz < nyq - 1200;
@@ -295,15 +299,9 @@ async function runStep(s, chans, sr, prog, ctx) {
 }
 
 async function denoiseStep(s, chans, sr, prog, ctx) {
-  // Почти-моно (голос в стерео) — шумодавим середину и раздаём на оба канала:
-  // вдвое быстрее и без рассогласования каналов.
-  let corr = 1;
-  if (chans.length > 1) {
-    const [L, R] = chans; let lr = 0; let ll = 0; let rr = 0;
-    for (let i = 0; i < L.length; i += 7) { lr += L[i] * R[i]; ll += L[i] * L[i]; rr += R[i] * R[i]; }
-    corr = lr / (Math.sqrt(ll * rr) || 1);
-  }
-  const monoPath = chans.length > 1 && corr > 0.97;
+  // Correlation alone cannot detect different gains or quiet stereo detail.
+  // Only process a single channel for genuinely duplicated mono.
+  const monoPath = chans.length === 2 && chans[0].every((v, i) => v === chans[1][i]);
   const inputs = monoPath ? [mixMono(chans)] : chans;
   let engine = s.engine;
   const outs = [];

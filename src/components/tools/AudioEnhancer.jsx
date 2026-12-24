@@ -1,3 +1,4 @@
+import { decodeMedia, MEDIA_ACCEPT } from '../../utils/ffmpeg';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getAudioCtx } from '../../utils/wav';
 import { encodeLike, probeAudio } from '../../utils/audioFormat';
@@ -177,10 +178,9 @@ async function probeFile(file) {
 }
 
 async function decode(file) {
-  const data = await file.arrayBuffer();
   const { sr, ai } = await probeFile(file);
   const ctx = sr ? new OfflineAudioContext(1, 1, sr) : getAudioCtx();
-  const buf = await ctx.decodeAudioData(data.slice(0));
+  const buf = await decodeMedia(file, ctx);
   const chans = [];
   for (let c = 0; c < Math.min(2, buf.numberOfChannels); c += 1) chans.push(buf.getChannelData(c).slice());
   return { chans, sr: buf.sampleRate, aiTag: ai };
@@ -375,7 +375,7 @@ if (typeof window !== 'undefined') {
 }
 
 async function addFiles(fileList) {
-  const files = Array.from(fileList || []).filter((f) => f.type.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|aac|flac|opus|aiff?)$/i.test(f.name));
+  const files = Array.from(fileList || []);
   for (const file of files) {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     setStore((s) => ({ items: [...s.items, { id, name: file.name, size: file.size, status: 'analyzing', beforeUrl: URL.createObjectURL(file) }] }));
@@ -933,6 +933,14 @@ function AudioEnhancer({ language = 'ru' }) {
         <p className="ae2-mode-hint">{modeInfo.hint[language] || modeInfo.hint.ru}</p>
       </div>
 
+      <div className="tool-actions">
+        <button type="button" className="tool-btn small" disabled={busy} onClick={() => setStore({
+          mode: 'podcast', intensity: 0.4, ceilingDb: -1.5, targetLufs: -16, opts: INITIAL.opts, manual: DEFAULT_MANUAL, tone: INITIAL.tone, monoBass: false, album: false,
+        })}>{language === 'en' ? 'Gentle speech · −16 LUFS' : 'Бережная обработка речи · −16 LUFS'}</button>
+        <button type="button" className="tool-btn small" disabled={busy} onClick={() => setStore({
+          mode: 'auto', intensity: INITIAL.intensity, ceilingDb: -1, targetLufs: 'auto', opts: INITIAL.opts, manual: DEFAULT_MANUAL, tone: INITIAL.tone, monoBass: false, album: false,
+        })}>{language === 'en' ? 'Reset processing' : 'Сбросить обработку'}</button>
+      </div>
       <div className="tool-controls ae2-controls">
         <div className="tool-field">
           <span className="tool-field-label">{t.target}</span>
@@ -1032,7 +1040,7 @@ function AudioEnhancer({ language = 'ru' }) {
               ))}
             </ul>
           )}
-          <input ref={refInputRef} type="file" accept="audio/*" multiple hidden onChange={(e) => { addRefs(e.target.files); e.target.value = ''; }} />
+          <input ref={refInputRef} type="file" accept={MEDIA_ACCEPT} multiple hidden onChange={(e) => { addRefs(e.target.files); e.target.value = ''; }} />
         </div>
       )}
 
@@ -1145,7 +1153,7 @@ function AudioEnhancer({ language = 'ru' }) {
         })}
       </ul>
 
-      <input ref={inputRef} type="file" accept="audio/*" multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
+      <input ref={inputRef} type="file" accept={MEDIA_ACCEPT} multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
       <p className="tool-local-note">🔒 {t.local}</p>
       <p className="tool-local-note">ℹ️ {t.honest}</p>
     </div>
