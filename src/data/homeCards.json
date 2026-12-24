@@ -3,9 +3,21 @@
     "key": "previews",
     "section": "previews",
     "ruTitle": "Превью",
-    "ruSubtitle": "Превью для YouTube и обложки",
+    "ruSubtitle": "Превью для роликов на YouTube",
     "image": "/home/home-previews-3d.webp",
-    "accentColor": "#ff8a3d"
+    "accentColor": "#ff8a3d",
+    "enTitle": "Thumbnails",
+    "enSubtitle": "Thumbnails for YouTube videos"
+  },
+  {
+    "key": "covers",
+    "section": "covers",
+    "ruTitle": "Музыкальные обложки",
+    "ruSubtitle": "Для синглов, EP и альбомов",
+    "image": "/home/home-covers-3d.webp",
+    "accentColor": "#ff4291",
+    "enTitle": "Music covers",
+    "enSubtitle": "Artwork for singles, EPs and albums"
   },
   {
     "key": "design",
@@ -13,7 +25,9 @@
     "ruTitle": "Дизайн",
     "ruSubtitle": "Логотипы, визитки, фирменный стиль",
     "image": "/home/home-design-3d.webp",
-    "accentColor": "#75d0ff"
+    "accentColor": "#75d0ff",
+    "enTitle": "Design",
+    "enSubtitle": "Logos, business cards and brand identity"
   },
   {
     "key": "fonts",
@@ -21,14 +35,18 @@
     "ruTitle": "Шрифты",
     "ruSubtitle": "Авторские шрифты Vetor",
     "image": "/home/home-fonts-3d.webp",
-    "accentColor": "#f5c84c"
+    "accentColor": "#f5c84c",
+    "enTitle": "Fonts",
+    "enSubtitle": "Original Vetor typefaces"
   },
   {
     "key": "plugins",
     "section": "plugins",
-    "ruTitle": "Coфт",
-    "ruSubtitle": "микро-сервисы и IT проекты",
+    "ruTitle": "Софт",
+    "ruSubtitle": "Микросервисы и IT-проекты",
     "image": "/home/home-plugins-3d.webp",
-    "accentColor": "#9ae923"
+    "accentColor": "#9ae923",
+    "enTitle": "Software",
+    "enSubtitle": "Microservices and IT projects"
   }
 ]

@@ -127,6 +127,10 @@ export function parseRoute(locationLike) {
     return { ...base, section: 'previews' };
   }
 
+  if (pathname === '/music-covers') {
+    return { ...base, section: 'covers' };
+  }
+
   if (pathname === '/fonts') {
     return { ...base, section: 'fonts' };
   }
@@ -188,7 +192,7 @@ export function parseRoute(locationLike) {
   }
 
   if (pathname.startsWith('/tag/')) {
-    return { ...base, section: 'previews', tags: unique([pathname.slice('/tag/'.length), ...tags]) };
+    return { ...base, section: pathname === '/tag/music' ? 'covers' : 'previews', tags: unique([pathname.slice('/tag/'.length), ...tags]) };
   }
 
   return { ...base, isNotFound: true };
@@ -201,6 +205,10 @@ export function buildSectionPath(section) {
 
   if (section === 'previews') {
     return '/previews';
+  }
+
+  if (section === 'covers') {
+    return '/music-covers';
   }
 
   if (section === 'fonts') {

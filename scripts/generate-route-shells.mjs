@@ -182,13 +182,13 @@ function getSafeRouteDirectory(pathname) {
 const t = (lang, ru, en) => (lang === 'en' ? en : ru);
 
 const NAV_LINKS = {
-  ru: [['Превью', '/previews'], ['Дизайн', '/design'], ['Цены', '/price'], ['Блог', '/blog'], ['О студии', '/about']],
-  en: [['Previews', '/previews'], ['Design', '/design'], ['Pricing', '/price'], ['Blog', '/blog'], ['About', '/about']],
+  ru: [['Превью', '/previews'], ['Музыкальные обложки', '/music-covers'], ['Дизайн', '/design'], ['Цены', '/price'], ['Блог', '/blog'], ['О студии', '/about']],
+  en: [['Thumbnails', '/previews'], ['Music covers', '/music-covers'], ['Design', '/design'], ['Pricing', '/price'], ['Blog', '/blog'], ['About', '/about']],
 };
 
 const SECTION_CRUMB = {
-  ru: { '/previews': 'Превью', '/design': 'Дизайн', '/blog': 'Блог', '/price': 'Цены', '/fonts': 'Шрифты', '/plugins': 'Софт', '/about': 'О студии', '/privacy': 'Конфиденциальность', '/tools': 'Верстак' },
-  en: { '/previews': 'Previews', '/design': 'Design', '/blog': 'Blog', '/price': 'Pricing', '/fonts': 'Fonts', '/plugins': 'Software', '/about': 'About', '/privacy': 'Privacy', '/tools': 'Verstak' },
+  ru: { '/previews': 'Превью', '/music-covers': 'Музыкальные обложки', '/design': 'Дизайн', '/blog': 'Блог', '/price': 'Цены', '/fonts': 'Шрифты', '/plugins': 'Софт', '/about': 'О студии', '/privacy': 'Конфиденциальность', '/tools': 'Верстак' },
+  en: { '/previews': 'Thumbnails', '/music-covers': 'Music covers', '/design': 'Design', '/blog': 'Blog', '/price': 'Pricing', '/fonts': 'Fonts', '/plugins': 'Software', '/about': 'About', '/privacy': 'Privacy', '/tools': 'Verstak' },
 };
 
 const DEFAULTS = {
@@ -211,12 +211,20 @@ const DEFAULTS = {
 const SECTION_META = {
   ru: {
     '/previews': {
-      title: 'Заказать превью для YouTube и обложки — Vetor Studio',
-      description: 'Сделаем превью для YouTube и обложки для музыкальных релизов: кликабельные превью и музыкальные обложки на заказ. Студия дизайна Vetor, работаем удалённо.',
-      keywords: 'заказать превью, сделать превью, превью для youtube, дизайн превью, музыкальная обложка, обложка трека, обложка для сингла',
+      title: 'Заказать превью для YouTube — Vetor Studio',
+      description: 'Примеры превью для роликов на YouTube. Посмотрите работы Vetor, выберите разовое оформление или пакет на месяц.',
+      keywords: 'заказать превью, сделать превью, превью для youtube, дизайн превью, превью для ролика',
       image: '/og/previews.png',
-      service: 'Дизайн превью для YouTube и музыкальных обложек',
-      heading: 'Превью для YouTube и обложки на заказ',
+      service: 'Дизайн превью для YouTube',
+      heading: 'Превью для YouTube',
+    },
+    '/music-covers': {
+      title: 'Музыкальные обложки для синглов и альбомов — Vetor Studio',
+      description: 'Посмотрите обложки треков, синглов, EP и альбомов из портфолио Vetor Studio. Найдите работу по артисту и обсудите оформление своего релиза.',
+      keywords: 'обложка трека, заказать обложку альбома, обложка сингла, оформление релиза, музыкальные обложки',
+      image: '/og/music-covers.png',
+      service: 'Дизайн музыкальных обложек',
+      heading: 'Музыкальные обложки',
     },
     '/fonts': {
       title: 'Авторские шрифты Vetor — купить кириллические шрифты | Vetor Studio',
@@ -271,12 +279,20 @@ const SECTION_META = {
   },
   en: {
     '/previews': {
-      title: 'Order YouTube thumbnails and music covers — Vetor Studio',
-      description: 'Custom YouTube thumbnails and music cover design: click-worthy thumbnails and release covers made to order. Vetor design studio, working remotely worldwide.',
-      keywords: 'order youtube thumbnail, custom thumbnail design, youtube thumbnail designer for hire, thumbnail design service, music cover design, album cover design',
+      title: 'Custom YouTube thumbnails — Vetor Studio',
+      description: 'Explore YouTube thumbnails by Vetor Studio and choose an individual design or a monthly plan.',
+      keywords: 'order youtube thumbnail, custom thumbnail design, youtube thumbnail designer for hire, thumbnail design service',
       image: '/og/previews.png',
-      service: 'YouTube thumbnail and music cover design',
-      heading: 'Custom YouTube thumbnails and covers',
+      service: 'YouTube thumbnail design',
+      heading: 'YouTube thumbnails',
+    },
+    '/music-covers': {
+      title: 'Music covers for singles and albums — Vetor Studio',
+      description: 'Explore cover art for singles, EPs and albums by Vetor Studio. Search by artist and discuss the artwork for your release.',
+      keywords: 'music cover design, album cover art, single artwork, commission an EP cover',
+      image: '/og/music-covers.png',
+      service: 'Music cover design',
+      heading: 'Music covers',
     },
     '/fonts': {
       title: 'Vetor original fonts — buy Cyrillic typefaces | Vetor Studio',
@@ -513,10 +529,11 @@ function collectMeta(lang, { videos, music, blog, gallery, tags, tools = [], abs
   return meta;
 }
 
-function buildBreadcrumb(logicalPath, lang, langUrl, heading) {
+function buildBreadcrumb(logicalPath, lang, langUrl, heading, musicWork = false) {
   const list = [{ '@type': 'ListItem', position: 1, name: t(lang, 'Главная', 'Home'), item: langUrl('/') }];
   let sectionPath = null;
-  if (logicalPath.startsWith('/work/') || logicalPath.startsWith('/tag/')) sectionPath = '/previews';
+  if (musicWork || logicalPath === '/tag/music') sectionPath = '/music-covers';
+  else if (logicalPath.startsWith('/work/') || logicalPath.startsWith('/tag/')) sectionPath = '/previews';
   else if (logicalPath.startsWith('/design')) sectionPath = '/design';
   else if (logicalPath.startsWith('/blog')) sectionPath = '/blog';
   else if (logicalPath.startsWith('/plugins')) sectionPath = '/plugins';
@@ -672,7 +689,8 @@ async function main() {
       },
     });
 
-    const breadcrumb = buildBreadcrumb(logicalPath, lang, langUrl, heading);
+    const breadcrumb = buildBreadcrumb(logicalPath, lang, langUrl, heading,
+      logicalPath.startsWith('/work/') && music.some(work => '/work/' + work.id === logicalPath));
     if (breadcrumb) ld.push({ id: 'breadcrumb', data: breadcrumb });
     if (m?.service) {
       ld.push({
@@ -723,6 +741,19 @@ async function main() {
     if (logicalPath === '/price' || logicalPath === '/previews') {
       extraHtml += '<h2>' + t(lang,'Превью на месяц','Monthly thumbnails') + '</h2><ul>' + (prices.monthly || []).map(row =>
         '<li>' + escText(row[lang + 'Name'] + ' · ' + row[lang + 'Description'] + ' · ' + (lang === 'en' ? row.price.replace('от ','from ') : row.price)) + '</li>').join('') + '</ul>';
+    }
+    if (logicalPath === '/music-covers' || logicalPath === '/previews') {
+      const isCovers = logicalPath === '/music-covers';
+      const works = isCovers ? music : videos;
+      const coverPrice = prices.services?.find(row => row.enName === 'Music cover' || row.ruName === 'Музыкальная обложка')?.price;
+      if (isCovers && coverPrice) {
+        extraHtml += '<p>' + t(lang, 'Обложка для релиза', 'Release artwork') + ' · ' +
+          escText(lang === 'en' ? coverPrice.replace('от ', 'from ') : coverPrice) + '</p>';
+      }
+      extraHtml += '<h2>' + t(lang, 'Примеры работ', 'Selected work') + '</h2><ul>' + works.filter(row => row?.id).map(row =>
+        '<li><a href="' + withLang('/work/' + encodeURIComponent(row.id)) + '">' +
+        escText([row[lang + 'Title'] || row.ruTitle, isCovers ? row.artistName : row.channelName].filter(Boolean).join(' · ')) +
+        '</a></li>').join('') + '</ul>';
     }
     const currentTool = logicalPath.startsWith('/tools/') && tools.find(x => '/tools/' + x.slug === logicalPath);
     if (currentTool) {

@@ -13,7 +13,7 @@ const launcherText = {
   en: {
     eyebrow: 'Vetor Design Studio',
     title: 'Hi, what are we making today?',
-    lead: 'Pick a direction — from YouTube thumbnails to custom fonts and plugins.',
+    lead: 'Pick a direction — from thumbnails and music covers to fonts and software.',
   },
 };
 
@@ -90,7 +90,7 @@ function HomeLauncher({ language, copy: copyOverride, cards = [], onSelect, getS
           const style = card.accentColor ? { '--launcher-accent': card.accentColor } : undefined;
 
           return (
-            <div key={card.key} className="home-launcher-card-wrap" style={style}>
+            <div key={card.key} data-direction={card.key} className="home-launcher-card-wrap" style={style}>
               {studioEnabled ? (
                 <div className="gallery-tile-actions home-launcher-actions">
                   <button type="button" className="gallery-tile-action" onClick={() => onEditCard?.(card)} aria-label="Edit" title="Edit">

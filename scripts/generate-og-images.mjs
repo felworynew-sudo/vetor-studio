@@ -16,6 +16,7 @@ const logo = readFileSync(path.join(root, 'public', 'logos', 'vetorlogo.svg'));
 const cards = [
   { file: 'default', title: 'Превью, обложки и брендинг' },
   { file: 'previews', title: 'Превью для YouTube' },
+  { file: 'music-covers', title: 'Музыкальные обложки' },
   { file: 'design', title: 'Дизайн и брендинг' },
   { file: 'fonts', title: 'Авторские шрифты' },
   { file: 'price', title: 'Прайс без созвонов' },
@@ -25,6 +26,7 @@ const cards = [
   // Английские варианты для /en/ (превью ссылок в международных соцсетях).
   { file: 'default-en', title: 'Thumbnails, covers & branding' },
   { file: 'previews-en', title: 'YouTube thumbnails' },
+  { file: 'music-covers-en', title: 'Music covers' },
   { file: 'design-en', title: 'Design & branding' },
   { file: 'fonts-en', title: 'Original fonts' },
   { file: 'price-en', title: 'Pricing, no calls needed' },
@@ -42,7 +44,9 @@ const logoPng = await sharp(logo, { density: 300 }).resize({ width: logoW }).png
 const logoMeta = await sharp(logoPng).metadata();
 const logoLeft = Math.round((W - (logoMeta.width || logoW)) / 2);
 
-for (const card of cards) {
+const requested = new Set(process.argv.slice(2));
+const selected = cards.filter(card => !requested.size || requested.has(card.file));
+for (const card of selected) {
   const fontSize = card.title.length > 22 ? 54 : 64;
   const bg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
   <defs>
@@ -66,4 +70,4 @@ for (const card of cards) {
     .toFile(outPath);
   console.log('wrote', path.relative(root, outPath));
 }
-console.log('done:', cards.length, 'OG images');
+console.log('done:', selected.length, 'OG images');

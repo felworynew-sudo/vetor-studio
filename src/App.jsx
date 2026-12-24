@@ -56,6 +56,7 @@ const LOADING_DELAY = 280;
 const DEFAULT_SECTIONS_VISIBILITY = {
   home: true,
   previews: true,
+  covers: true,
   blog: true,
   gallery: true,
   fonts: true,
@@ -65,7 +66,7 @@ const DEFAULT_SECTIONS_VISIBILITY = {
   privacy: true,
 };
 
-const KNOWN_SECTIONS = ['home', 'previews', 'blog', 'gallery', 'fonts', 'price', 'plugins', 'about', 'privacy', 'tools'];
+const KNOWN_SECTIONS = ['home', 'previews', 'covers', 'blog', 'gallery', 'fonts', 'price', 'plugins', 'about', 'privacy', 'tools'];
 
 const FONTS_PROMO_COPY = {
   ru: {
@@ -200,6 +201,26 @@ function loadEditableData(storageKey, fallback) {
   } catch {
     return fallback;
   }
+}
+
+// Upgrade an existing local editor draft without replacing custom artwork or extra cards.
+function loadHomeCards() {
+  const saved = loadEditableData('portfolio-home-cards', initialHomeCards);
+  if (saved === initialHomeCards) return saved;
+  const cards = saved.map(card => {
+    const defaults = initialHomeCards.find(item => item.key === card.key);
+    if (!defaults) return card;
+    const merged = { ...defaults, ...card };
+    if (card.key === 'previews' && card.ruSubtitle === 'Превью для YouTube и обложки') merged.ruSubtitle = defaults.ruSubtitle;
+    if (card.image === '/home/card-' + card.key + '.jpg') merged.image = defaults.image;
+    return merged;
+  });
+  const previewIndex = cards.findIndex(card => card.section === 'previews');
+  const cover = initialHomeCards.find(card => card.key === 'covers');
+  if (previewIndex >= 0 && cover && !cards.some(card => card.key === 'covers' || card.section === 'covers')) {
+    cards.splice(previewIndex + 1, 0, cover);
+  }
+  return cards;
 }
 
 function saveEditableData(storageKey, value) {
@@ -421,7 +442,7 @@ function App() {
   const [galleryItems, setGalleryItems] = useState(() =>
     normalizeGalleryCollection(loadEditableData('portfolio-gallery-json', initialGalleryItems)),
   );
-  const [homeCards, setHomeCards] = useState(() => loadEditableData('portfolio-home-cards', initialHomeCards));
+  const [homeCards, setHomeCards] = useState(loadHomeCards);
   const [softwareCards, setSoftwareCards] = useState(() =>
     loadEditableData('portfolio-software-cards', initialSiteConfig.softwareCards || []),
   );
@@ -553,10 +574,24 @@ function App() {
     [allWorks, studioSelectionKey],
   );
 
+  const isCovers = activeSection === 'covers';
+  const portfolioWorks = useMemo(() => allWorks.filter(item =>
+    item.type === (isCovers ? 'music' : 'video')
+  ), [allWorks, isCovers]);
+  const portfolioTags = useMemo(() => {
+    const tags = isCovers ? [
+      { slug: 'featured', ru: 'Избранное', en: 'Featured' },
+      { slug: 'light-accent', ru: 'Световые акценты', en: 'Light accents' },
+      { slug: 'cinematic', ru: 'Кинематографичные', en: 'Cinematic' },
+      { slug: 'clean', ru: 'Минимализм', en: 'Minimal' },
+    ] : tagsConfig;
+    return tags.filter(tag => filterWorks(portfolioWorks, '', [tag.slug], tagsMap).length > 0);
+  }, [portfolioWorks, tagsConfig, tagsMap, isCovers]);
   const filteredWorks = useMemo(
-    () => filterWorks(allWorks, query, selectedTags, tagsMap),
-    [allWorks, query, selectedTags, tagsMap],
+    () => filterWorks(portfolioWorks, query, selectedTags, tagsMap),
+    [portfolioWorks, query, selectedTags, tagsMap],
   );
+  const coverService = pricing.services?.find(item => item.enName === 'Music cover' || item.ruName === 'Музыкальная обложка');
   const featuredFilteredWorks = useMemo(() => filteredWorks.filter((item) => item.featured), [filteredWorks]);
   const regularFilteredWorks = useMemo(() => filteredWorks.filter((item) => !item.featured), [filteredWorks]);
   const filteredBlogPosts = useMemo(() => filterEditorialItems(blogPosts, query), [blogPosts, query]);
@@ -584,8 +619,9 @@ function App() {
     const nextQuery = routeState.query || '';
     const nextTags = Array.isArray(routeState.tags) ? routeState.tags : [];
     const nextDesignCategory = normalizeDesignCategory(routeState.designCategory || 'all');
+    const nextWork = routeState.workId ? allWorks.find((item) => item.id === routeState.workId) ?? null : null;
     const targetSection = routeState.workId
-      ? 'previews'
+      ? (nextWork?.type === 'music' ? 'covers' : 'previews')
       : routeState.blogId
         ? 'blog'
         : routeState.galleryId
@@ -596,7 +632,6 @@ function App() {
     // это отдельный саб-бренд, всегда доступный.
     const sectionAllowed = normalizedSection === 'tools' ? true : Boolean(visibleSections[normalizedSection]);
 
-    const nextWork = routeState.workId ? allWorks.find((item) => item.id === routeState.workId) ?? null : null;
     const nextBlog = routeState.blogId ? blogPosts.find((post) => post.id === routeState.blogId) ?? null : null;
     const nextGallery = routeState.galleryId
       ? galleryItems.find((item) => item.id === routeState.galleryId) ?? null
@@ -792,12 +827,15 @@ function App() {
           : 'Vetor design portfolio: logos, business cards, brand identity, YouTube packaging, and stickers.';
       }
     } else if (activeSection === 'previews') {
-      title = language === 'ru'
-        ? `Заказать превью для YouTube и обложки${suffix}`
-        : `Thumbnails and covers${suffix}`;
+      title = (language === 'ru' ? 'Заказать превью для YouTube' : 'Custom YouTube thumbnails') + suffix;
       description = language === 'ru'
-        ? 'Сделаем превью для YouTube и обложки для музыкальных релизов: кликабельные превью и музыкальные обложки на заказ. Студия Vetor.'
-        : 'YouTube thumbnails and music covers on order — clickable previews by Vetor Studio.';
+        ? 'Примеры превью для роликов на YouTube. Посмотрите работы Vetor, выберите разовое оформление или пакет на месяц.'
+        : 'Explore YouTube thumbnails by Vetor Studio and choose an individual design or a monthly plan.';
+    } else if (activeSection === 'covers') {
+      title = (language === 'ru' ? 'Музыкальные обложки для синглов и альбомов' : 'Music covers for singles and albums') + suffix;
+      description = language === 'ru'
+        ? 'Посмотрите обложки треков, синглов, EP и альбомов из портфолио Vetor Studio. Найдите работу по артисту и обсудите оформление своего релиза.'
+        : 'Explore cover art for singles, EPs and albums by Vetor Studio. Search by artist and discuss the artwork for your release.';
     } else if (activeSection === 'fonts') {
       title = language === 'ru'
         ? `Авторские шрифты Vetor — купить кириллические шрифты${suffix}`
@@ -958,7 +996,8 @@ function App() {
 
     // Breadcrumbs for the current section / open item.
     const sectionCrumb = {
-      previews: [language === 'ru' ? 'Превью' : 'Previews', '/previews'],
+      previews: [language === 'ru' ? 'Превью' : 'Thumbnails', '/previews'],
+      covers: [language === 'ru' ? 'Музыкальные обложки' : 'Music covers', '/music-covers'],
       gallery: [language === 'ru' ? 'Дизайн' : 'Design', '/design'],
       blog: [language === 'ru' ? 'Блог' : 'Blog', '/blog'],
       price: [language === 'ru' ? 'Цены' : 'Pricing', '/price'],
@@ -967,7 +1006,7 @@ function App() {
     }[activeSection];
     const crumbList = [{ '@type': 'ListItem', position: 1, name: language === 'ru' ? 'Главная' : 'Home', item: canonicalDomain }];
     if (sectionCrumb) {
-      crumbList.push({ '@type': 'ListItem', position: 2, name: sectionCrumb[0], item: `${canonicalDomain}${sectionCrumb[1]}` });
+      crumbList.push({ '@type': 'ListItem', position: 2, name: sectionCrumb[0], item: canonicalDomain + (language === 'en' ? '/en' : '') + sectionCrumb[1] });
     }
     const openEntity = activeCaseItem || activeGalleryItem || activeBlogPost || activeItem;
     if (sectionCrumb && openEntity) {
@@ -1129,9 +1168,6 @@ function App() {
 
   function handleToggleTag(tagSlug) {
     setIsRouteNotFound(false);
-    if (activeSection !== 'previews') {
-      setActiveSection('previews');
-    }
     setSelectedTags((current) =>
       current.includes(tagSlug)
         ? current.filter((slug) => slug !== tagSlug)
@@ -1141,7 +1177,6 @@ function App() {
 
   function handleResetFilters() {
     setIsRouteNotFound(false);
-    setActiveSection('previews');
     setQuery('');
     setSelectedTags([]);
   }
@@ -1152,6 +1187,10 @@ function App() {
       return;
     }
 
+    if (nextSection === 'home' || isCovers || activeSection === 'previews') {
+      setQuery('');
+      setSelectedTags([]);
+    }
     setIsRouteNotFound(false);
     setActiveItem(null);
     setActiveBlogPost(null);
@@ -1217,6 +1256,7 @@ function App() {
 
   const homeSectionOptions = [
     { value: 'previews', label: 'Превью' },
+    { value: 'covers', label: 'Музыкальные обложки' },
     { value: 'gallery', label: 'Дизайн' },
     { value: 'fonts', label: 'Шрифты' },
     { value: 'plugins', label: 'Софт' },
@@ -1415,7 +1455,7 @@ function App() {
 
   function handleOpenWork(item) {
     setIsRouteNotFound(false);
-    setActiveSection('previews');
+    setActiveSection(item.type === 'music' ? 'covers' : 'previews');
     setActiveBlogPost(null);
     setActiveGalleryItem(null);
     setIsPriceOpen(false);
@@ -1806,8 +1846,8 @@ function App() {
   }
 
   function buildSectionHref(section) {
-    if (section === 'price') {
-      return buildUrl({ section: 'price', language });
+    if (section === 'price' || section === 'home' || activeSection === 'home' || isCovers || activeSection === 'previews') {
+      return buildUrl({ section, language });
     }
 
     return buildUrl({
@@ -1834,7 +1874,7 @@ function App() {
       : [...selectedTags, tagSlug];
 
     return buildUrl({
-      section: 'previews',
+      section: isCovers ? 'covers' : 'previews',
       query,
       tags: nextTags,
       language,
@@ -1843,7 +1883,7 @@ function App() {
 
   function buildResetFiltersHref() {
     return buildUrl({
-      section: 'previews',
+      section: isCovers ? 'covers' : 'previews',
       query: '',
       tags: [],
       language,
@@ -1871,8 +1911,11 @@ function App() {
 
   const copy = {
     eyebrow: siteConfig.heroEyebrow?.[language] ?? getLocalizedText(language, 'latestLabel'),
-    title: siteConfig.heroTitle?.[language] ?? siteConfig.siteName[language],
-    tagline: siteConfig.siteTagline[language],
+    title: isCovers ? (language === 'ru' ? 'Музыкальные обложки' : 'Music covers')
+      : (siteConfig.heroTitle?.[language] ?? siteConfig.siteName[language]),
+    tagline: isCovers
+      ? (language === 'ru' ? 'Обложки для синглов, EP и альбомов. Ищи по артисту или названию релиза.' : 'Cover art for singles, EPs and albums. Search by artist or release title.')
+      : (language === 'ru' ? 'Ищи работы по названию видео, каналу или теме.' : 'Search by video title, channel or topic.'),
     selectedTags: getLocalizedText(language, 'selectedTags'),
     worksCount: getLocalizedText(language, 'worksCount'),
     resultsCount: getLocalizedText(language, 'resultsCount'),
@@ -1931,9 +1974,9 @@ function App() {
         {!isRouteNotFound && activeSection === 'home' && (
           <HomeLauncher
             language={language}
-            copy={pageCopy.home}
+            copy={language === 'ru' ? pageCopy.home : undefined}
             cards={homeCards}
-            onSelect={handleSectionChange}
+            onSelect={section => navigateTo(buildSectionHref(section))}
             getSectionHref={buildSectionHref}
             contactUrl={siteConfig.contacts?.telegramUrl}
             studioEnabled={studioEnabled}
@@ -1964,7 +2007,7 @@ function App() {
           <>
             <FontsPage
               language={language}
-              copy={pageCopy.fonts}
+              copy={language === 'ru' ? pageCopy.fonts : undefined}
               fonts={fonts}
               studioEnabled={studioEnabled}
               onEditHeading={() => openPageCopyEditor('fonts', 'Шрифты')}
@@ -1989,10 +2032,10 @@ function App() {
           <PrivacyPage language={language} />
         )}
 
-        {!isRouteNotFound && activeSection === 'previews' && (
+        {!isRouteNotFound && (activeSection === 'previews' || isCovers) && (
           <>
             <div className="page-top-stack">
-              <section className="hero-block surface-panel">
+              <section className="hero-block surface-panel portfolio-hero">
                 <div className="hero-main">
                   <div className="hero-search">
                     <SearchBar language={language} value={query} onChange={handleQueryChange} placeholderKey="mobileSearchPlaceholder" />
@@ -2000,7 +2043,7 @@ function App() {
                   <div className="hero-mobile-tags">
                     <TagFilter
                       language={language}
-                      tags={tagsConfig}
+                      tags={portfolioTags}
                       selectedTags={selectedTags}
                       onToggleTag={handleToggleTag}
                       onReset={handleResetFilters}
@@ -2016,7 +2059,7 @@ function App() {
                 <div className="hero-stats">
                   <div className="hero-stat-card">
                     <span>{copy.worksCount}</span>
-                    <strong>{allWorks.length}</strong>
+                    <strong>{portfolioWorks.length}</strong>
                   </div>
                   <div className="hero-stat-card">
                     <span>{copy.resultsCount}</span>
@@ -2029,11 +2072,25 @@ function App() {
                 </div>
               </section>
 
-              <MonthlyPlans language={language} source="previews" compact />
+              {isCovers ? (
+                <section className="surface-panel portfolio-cover-order">
+                  <div>
+                    <strong>{language === 'ru' ? 'Обложка для релиза' : 'Release artwork'}
+                      {coverService?.price && ' · ' + (language === 'ru' ? coverService.price : coverService.price.replace('от ', 'from '))}
+                    </strong>
+                    <p>{language === 'ru' ? 'Пришли имя артиста, название релиза, дату выхода и примеры работ.' : 'Share your artist name, release title, deadline and references.'}</p>
+                  </div>
+                  <a className="cta-button primary" href={siteConfig.contacts.telegramUrl + '?text=' + encodeURIComponent(language === 'ru'
+                    ? 'Здравствуйте! Хочу заказать музыкальную обложку. Артист … Релиз … Дата выхода …'
+                    : 'Hello! I need cover art. Artist … Release … Release date …')} target="_blank" rel="noreferrer">
+                    {language === 'ru' ? 'Заказать обложку' : 'Order cover art'}
+                  </a>
+                </section>
+              ) : <MonthlyPlans language={language} source="previews" compact />}
               <div className="desktop-tags">
                 <TagFilter
                   language={language}
-                  tags={tagsConfig}
+                  tags={portfolioTags}
                   selectedTags={selectedTags}
                   onToggleTag={handleToggleTag}
                   onReset={handleResetFilters}
@@ -2047,7 +2104,7 @@ function App() {
               <SkeletonGrid label={copy.loading} />
             ) : filteredWorks.length > 0 ? (
               <div className="home-feed">
-                {featuredFilteredWorks.length > 0 && (
+                {!isCovers && featuredFilteredWorks.length > 0 && (
                   <CardGrid
                     className="featured-work-grid"
                     items={featuredFilteredWorks}
@@ -2056,16 +2113,17 @@ function App() {
                     onOpenItem={handleOpenWork}
                   />
                 )}
-                <PromoBanner
+                {!isCovers && <PromoBanner
                   language={language}
                   sectionCopy={sectionCopy.promo}
                   studioEnabled={studioEnabled}
                   onEdit={() => openSectionTextEditor('promo')}
                   onOpen={handleOpenPrice}
-                  href={buildUrl({ section: 'home', isPriceOpen: true, language })}
-                />
+                  href={buildUrl({ section: 'previews', isPriceOpen: true, language })}
+                />}
                 <CardGrid
-                  items={featuredFilteredWorks.length > 0 ? regularFilteredWorks : filteredWorks}
+                  className={isCovers ? 'cover-art-grid' : ''}
+                  items={!isCovers && featuredFilteredWorks.length > 0 ? regularFilteredWorks : filteredWorks}
                   language={language}
                   tagsMap={tagsMap}
                   onOpenItem={handleOpenWork}
