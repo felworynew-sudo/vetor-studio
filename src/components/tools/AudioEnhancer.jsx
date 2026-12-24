@@ -77,7 +77,7 @@ const TEXT = {
     warmth: 'Тепло', presence: 'Разборчивость', air: 'Воздух',
     refs: 'Референсы', refsDrop: 'Перетащите 1–5 треков-ориентиров', refsHint: 'Готовые мастера в жанре, на которые хотите быть похожи',
     refsNeed: 'Для мастеринга по референсу загрузите хотя бы один трек-ориентир.',
-    drop: 'Перетащите аудио сюда или нажмите', hint: 'WAV, MP3, FLAC, M4A, OGG — можно несколько файлов',
+    drop: 'Выбрать аудиофайлы', hint: 'WAV, MP3, FLAC, M4A, OGG — можно несколько файлов',
     analyzing: 'Анализ…', ready: 'Готов к обработке', process: 'Улучшить всё', processing: 'Обработка…',
     download: 'Скачать', downloadAll: 'Скачать всё', clear: 'Очистить', remove: 'Убрать',
     before: 'До', after: 'После', matchLevel: 'Сравнивать на равной громкости',
@@ -107,7 +107,7 @@ const TEXT = {
     warmth: 'Warmth', presence: 'Presence', air: 'Air',
     refs: 'References', refsDrop: 'Drop 1–5 reference tracks', refsHint: 'Finished masters in the genre you want to sound like',
     refsNeed: 'Reference mastering needs at least one reference track.',
-    drop: 'Drop audio here or click', hint: 'WAV, MP3, FLAC, M4A, OGG — several files are fine',
+    drop: 'Choose audio files', hint: 'WAV, MP3, FLAC, M4A, OGG — several files are fine',
     analyzing: 'Analysing…', ready: 'Ready', process: 'Enhance all', processing: 'Processing…',
     download: 'Download', downloadAll: 'Download all', clear: 'Clear', remove: 'Remove',
     before: 'Before', after: 'After', matchLevel: 'Compare at equal loudness',
@@ -890,6 +890,7 @@ function AudioEnhancer({ language = 'ru' }) {
     items, refs, mode, targetLufs, ceilingDb, format, intensity, opts, neuralEngine, tone, monoBass, album,
     busy, neural, matchLevel, showAdv,
   } = st;
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [tip, setTip] = useState({ id: '', text: '' });
   useEffect(() => { if (store.lang !== language) setStore({ lang: language }); }, [language]);
   const showTip = (id, text) => setTip({ id, text });
@@ -933,6 +934,12 @@ function AudioEnhancer({ language = 'ru' }) {
         <p className="ae2-mode-hint">{modeInfo.hint[language] || modeInfo.hint.ru}</p>
       </div>
 
+      <button type="button" className="ae2-settings-toggle tool-btn" aria-expanded={settingsOpen}
+        aria-controls="ae2-settings" onClick={() => setSettingsOpen(open => !open)}>
+        <span>{language === 'en' ? 'Settings' : 'Параметры'} · {FORMATS.find(f => f.v === format)?.[language]}</span>
+        <span aria-hidden="true">{settingsOpen ? '−' : '+'}</span>
+      </button>
+      <div id="ae2-settings">
       <div className="tool-actions">
         <button type="button" className="tool-btn small" disabled={busy} onClick={() => setStore({
           mode: 'podcast', intensity: 0.4, ceilingDb: -1.5, targetLufs: -16, opts: INITIAL.opts, manual: DEFAULT_MANUAL, tone: INITIAL.tone, monoBass: false, album: false,
@@ -1017,6 +1024,7 @@ function AudioEnhancer({ language = 'ru' }) {
         </div>
       )}
 
+      </div>
       {mode === 'master' && (
         <div className="ae2-refs">
           <span className="tool-field-label">{t.refs}</span>

@@ -75,8 +75,8 @@ function encodeBMP(imageData) {
 
 const TEXT = {
   ru: {
-    drop: 'Перетащите картинки сюда или нажмите, чтобы выбрать',
-    hint: 'Любой формат в любой: PNG, JPG, WebP, AVIF, TIFF, GIF, BMP, ICO, PSD, TGA и десятки других. На входе — даже HEIC с айфона',
+    drop: 'Выбрать изображения',
+    hint: 'Можно добавить несколько файлов, в том числе HEIC с iPhone, или перетащить их сюда.',
     format: 'Формат на выходе', quality: 'Качество',
     convertAll: 'Конвертировать всё', download: 'Скачать', downloadAll: 'Скачать всё',
     clear: 'Очистить', processing: 'Обработка…',
@@ -87,8 +87,8 @@ const TEXT = {
     grpCommon: 'Обычные', grpPro: 'Профессиональные и редкие',
   },
   en: {
-    drop: 'Drop images here or click to choose',
-    hint: 'Any format to any: PNG, JPG, WebP, AVIF, TIFF, GIF, BMP, ICO, PSD, TGA and dozens more. Even iPhone HEIC on input',
+    drop: 'Choose images',
+    hint: 'Select or drop multiple files, including HEIC from iPhone.',
     format: 'Output format', quality: 'Quality',
     convertAll: 'Convert all', download: 'Download', downloadAll: 'Download all',
     clear: 'Clear', processing: 'Processing…',
@@ -225,7 +225,7 @@ function ImageConverter({ language = 'ru' }) {
       <div className="tool-controls">
         <div className="tool-field">
           <span className="tool-field-label">{t.format}</span>
-          <select className="cb-select conv-format" value={format} onChange={(e) => setFormat(e.target.value)}>
+          <select aria-label={t.format} className="cb-select conv-format" value={format} onChange={(e) => setFormat(e.target.value)}>
             <optgroup label={t.grpCommon}>
               {common.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
             </optgroup>
@@ -238,14 +238,14 @@ function ImageConverter({ language = 'ru' }) {
         {activeFormat.lossy && (
           <div className="tool-field">
             <span className="tool-field-label">{t.quality}: {Math.round(quality * 100)}%</span>
-            <input type="range" min="0.1" max="1" step="0.05" value={quality} onChange={(e) => setQuality(Number(e.target.value))} />
+            <input type="range" aria-label={t.quality} aria-valuetext={Math.round(quality * 100) + '%'} min="0.1" max="1" step="0.05" value={quality} onChange={(e) => setQuality(Number(e.target.value))} />
           </div>
         )}
 
         {activeFormat.noAlpha && (
           <div className="tool-field">
             <span className="tool-field-label">{t.jpgBg}</span>
-            <input type="color" value={jpgBg} onChange={(e) => setJpgBg(e.target.value)} />
+            <input type="color" aria-label={t.jpgBg} value={jpgBg} onChange={(e) => setJpgBg(e.target.value)} />
           </div>
         )}
       </div>
@@ -266,7 +266,7 @@ function ImageConverter({ language = 'ru' }) {
           <button type="button" className="tool-btn primary" onClick={handleConvertAll} disabled={busy}>
             {busy ? t.processing : t.convertAll}
           </button>
-          {doneCount > 0 && <button type="button" className="tool-btn" onClick={downloadAll}>{t.downloadAll} ({doneCount})</button>}
+          {doneCount > 1 && <button type="button" className="tool-btn" onClick={downloadAll}>{t.downloadAll} ({doneCount})</button>}
           <button type="button" className="tool-btn ghost" onClick={clearAll} disabled={busy}>{t.clear}</button>
         </div>
       )}
@@ -284,7 +284,7 @@ function ImageConverter({ language = 'ru' }) {
                 <>
                   <span className="convert-arrow"> → </span>
                   <strong>{formatBytes(item.outSize)}</strong>
-                  {item.inSize > 0 && <span className="convert-delta"> ({Math.round((1 - item.outSize / item.inSize) * 100)}%)</span>}
+                  {item.inSize > 0 && <span className={item.outSize < item.inSize ? 'convert-delta' : ''}> ({item.outSize > item.inSize ? '+' : ''}{Math.round((item.outSize / item.inSize - 1) * 100)}%)</span>}
                 </>
               )}
             </span>

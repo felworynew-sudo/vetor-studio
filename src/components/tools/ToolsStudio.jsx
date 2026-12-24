@@ -1,4 +1,4 @@
-import { Component, Suspense, useEffect, useMemo, useState } from 'react';
+import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   TOOL_CATEGORIES,
   TOOLS,
@@ -13,6 +13,7 @@ import TipJar from './TipJar';
 import { ToolsApiDocs } from './ToolsApiDocs';
 import '../../styles/tools.css';
 import '../../styles/toolUsability.css';
+import '../../styles/toolsMobile.css';
 
 // РАБОЧЕЕ НАЗВАНИЕ саб-бренда студии инструментов. Меняется в одном месте.
 const STUDIO_NAME = { ru: 'Верстак', en: 'Verstak' };
@@ -36,7 +37,10 @@ const UI = {
     nothing: 'Ничего не нашлось',
     ideasTitle: 'Есть идея инструмента?',
     ideasText: 'Напишите — соберём то, чего не хватает.',
-    count: (n) => `${n} инструментов`,
+    count: (n) => {
+      const forms = { one: 'инструмент', few: 'инструмента', many: 'инструментов' };
+      return `${n} ${forms[new Intl.PluralRules('ru').select(n)]}`;
+    },
     vravioEyebrow: 'Отдельный проект',
     vravioTitle: 'VRAVIO — полноценный редактор',
     vravioText: 'Растр, вектор, аудио и видео в одной программе. Выберите среду при создании документа и переключайтесь между ними во вкладках.',
@@ -86,6 +90,133 @@ function PxIcon({ src, emoji, className = '' }) {
   return <span className={className} aria-hidden="true">{emoji}</span>;
 }
 
+const COMPACT = '(max-width: 900px), (max-width: 1023px) and (pointer: coarse)';
+const groups = TOOL_CATEGORIES.filter(category => getToolsByCategory(category.id).length > 0);
+const toolsByGroup = new Map(groups.map(group => [group.id, getToolsByCategory(group.id)]));
+const readGroup = () => {
+  const key = new URLSearchParams(location.search).get('group');
+  return toolsByGroup.has(key) ? key : '';
+};
+const aliases = {
+  'audio-converter':'конвертер аудио звук из видео wma ogg aac alac tta webm wavpack',
+  'light-studio':'свет glow radiant wmy wme свечение неон', 'cdr-converter':'корел корелдрав corel draw crd pdf',
+  'stem-splitter':'стемы минусовка разделение вокала vocals instrumental karaoke', 'yt-thumbnail':'ютуб превью обложка youtube thumbnail',
+  'audio-enhancer':'улучшить звук шумоподавление denoise', 'font-pairs':'подобрать шрифты',
+};
+
+function findTools(query, group = '') {
+  const normalize = value => value.toLowerCase().replaceAll('ё', 'е').replace(/[-/]/g, ' ');
+  const words = normalize(query.trim()).split(/\s+/);
+  const items = toolsByGroup.get(group) || TOOLS;
+  if (!query.trim()) return items;
+  const matches = [];
+  for (const tool of items) {
+    const category = TOOL_CATEGORIES.find(c => c.id === tool.categoryId);
+    const primary = normalize([tool.ru.title, tool.en.title, tool.slug, aliases[tool.slug]].join(' '));
+    const details = normalize([category?.ru, category?.en, tool.ru.desc, tool.en.desc].join(' '));
+    if (words.every(word => primary.includes(word) || details.includes(word))) {
+      matches.push({ tool, score: words.filter(word => primary.includes(word)).length });
+    }
+  }
+  return matches.sort((a, b) => b.score - a.score).map(match => match.tool);
+}
+
+function ToolSearch({ value, onChange, ui, lang }) {
+  const field = useRef(null);
+  return (
+    <div className="vt-search-box">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" /></svg>
+      <input ref={field} type="search" className="tools-search" aria-label={ui.search}
+        placeholder={ui.search} value={value} onChange={event => onChange(event.target.value)}
+        autoComplete="off" autoCapitalize="off" spellCheck={false} enterKeyHint="search"
+        onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) field.current.blur(); }} />
+      {value && <button type="button" aria-label={lang === 'ru' ? 'Очистить поиск' : 'Clear search'}
+        onClick={() => { onChange(''); field.current.focus(); }}>×</button>}
+    </div>
+  );
+}
+
+function MobileToolsMenu({ activeTool, lang, go, ui, onDismiss }) {
+  const dialog = useRef(null);
+  const [query, setQuery] = useState('');
+  const [expanded, setExpanded] = useState(activeTool?.categoryId || '');
+  const title = lang === 'ru' ? 'Инструменты' : 'Tools';
+  const base = lang === 'ru' ? '' : '/en';
+  const found = findTools(query);
+  useEffect(() => {
+    const el = dialog.current;
+    const previous = document.body.style.overflow;
+    el.showModal();
+    document.body.style.overflow = 'hidden';
+    const viewport = window.visualViewport;
+    const fitKeyboard = () => {
+      if (viewport && viewport.scale === 1) el.style.height = viewport.height + 'px';
+    };
+    fitKeyboard();
+    viewport?.addEventListener('resize', fitKeyboard);
+    el.querySelector('[aria-current]')?.scrollIntoView({ block: 'center' });
+    return () => {
+      viewport?.removeEventListener('resize', fitKeyboard);
+      el.close();
+      document.body.style.overflow = previous;
+    };
+  }, []);
+  const results = useRef(null);
+  const item = tool => (
+    <a key={tool.slug} href={base + buildToolPath(tool.slug)}
+      aria-current={tool.slug === activeTool?.slug ? 'page' : undefined}
+      onClick={go(buildToolPath(tool.slug))}>
+      <PxIcon src={tool.img} emoji={tool.icon} className="tools-side-icon" />
+      {tool[lang].title}
+    </a>
+  );
+  return (
+    <dialog ref={dialog} className="vt-menu" aria-label={title} onCancel={onDismiss}
+      onClick={event => { if (event.target === dialog.current) onDismiss(); }}>
+      <div className="vt-menu-inner">
+        <div className="vt-menu-title">
+          <strong>{title}</strong>
+          <button type="button" aria-label={lang === 'ru' ? 'Закрыть меню' : 'Close menu'} onClick={onDismiss}>×</button>
+        </div>
+        <ToolSearch value={query} onChange={value => {
+          setQuery(value);
+          if (results.current) results.current.scrollTop = 0;
+        }} lang={lang} ui={ui} />
+        <nav ref={results} className="vt-menu-scroll" aria-label={title} key={query.trim() ? 'search' : 'categories'}>
+          {query.trim() ? (
+            <>
+              <p role="status">{found.length ? (lang === 'ru' ? 'Найдено' : 'Results') + ' · ' + found.length : ui.nothing}</p>
+              {found.map(item)}
+            </>
+          ) : (
+            <>
+              <a className="vt-menu-all" href={base + '/tools'} onClick={go('/tools')}>{ui.all}<span>{TOOLS.length}</span></a>
+              {groups.map(cat => {
+                const open = expanded === cat.id;
+                const list = toolsByGroup.get(cat.id);
+                return (
+                  <div key={cat.id} className="vt-menu-section">
+                    <button type="button" aria-expanded={open} onClick={event => {
+                      const control = event.currentTarget;
+                      setExpanded(open ? '' : cat.id);
+                      if (!open) requestAnimationFrame(() => control.scrollIntoView({ block: 'start' }));
+                    }}>
+                      <PxIcon src={cat.img} emoji={cat.icon} className="tools-side-icon" />
+                      {cat[lang]}<small>{list.length}</small><span aria-hidden="true">{open ? '−' : '+'}</span>
+                    </button>
+                    {open && list.map(item)}
+                  </div>
+                );
+              })}
+              <a className="vt-menu-api" href="/tools/api.json" rel="noopener noreferrer" target="_blank">{ui.apiAside} ↗</a>
+            </>
+          )}
+        </nav>
+      </div>
+    </dialog>
+  );
+}
+
 function ToolsStudio({
   language = 'ru',
   onLanguageChange,
@@ -97,6 +228,39 @@ function ToolsStudio({
   const lang = language === 'en' ? 'en' : 'ru';
   const ui = UI[lang];
   const [search, setSearch] = useState('');
+  const [group, setGroup] = useState(readGroup);
+  const clientsOnly = group === 'clients';
+  const [compact, setCompact] = useState(() => window.matchMedia(COMPACT).matches);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const catalogAnchor = useRef(null);
+  const base = lang === 'en' ? '/en' : '';
+
+  useEffect(() => {
+    const media = window.matchMedia(COMPACT);
+    const resize = () => {
+      setCompact(media.matches);
+      if (!media.matches) setMenuOpen(false);
+    };
+    media.addEventListener('change', resize);
+    return () => media.removeEventListener('change', resize);
+  }, []);
+
+  useEffect(() => {
+    const sync = () => {
+      setMenuOpen(false);
+      if (/\/tools\/?$/.test(location.pathname)) setGroup(readGroup());
+    };
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, []);
+
+  function changeGroup(next) {
+    setGroup(next);
+    const url = new URL(location.href);
+    if (next) url.searchParams.set('group', next);
+    else url.searchParams.delete('group');
+    window.history.replaceState(window.history.state, '', url);
+  }
   const [collapsed, setCollapsed] = useState(() => new Set());
   const [dragging, setDragging] = useState(false);
   // Сайдбар инструментов: сворачивается и тянется за край; ширина/состояние запоминаются.
@@ -141,7 +305,7 @@ function ToolsStudio({
     const onPaste = (e) => {
       const items = e.clipboardData && e.clipboardData.items; if (!items) return;
       const el = document.activeElement;
-      if (el && (el.tagName === 'INPUT' && el.type === 'text' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return; // не мешаем вводу текста
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return; // не мешаем вводу текста
       for (const it of items) {
         if (it.type && it.type.startsWith('image/')) {
           const file = it.getAsFile(); if (!file) continue; // eslint-disable-line no-continue
@@ -177,20 +341,34 @@ function ToolsStudio({
   }, [activeTool]);
   const readyCount = useMemo(() => TOOLS.filter((tItem) => tItem.status === 'ready').length, []);
 
+  // Return to the same tile even if opening it added a new row of recent tools.
+  useLayoutEffect(() => {
+    if (activeTool || !catalogAnchor.current) return;
+    const saved = catalogAnchor.current;
+    catalogAnchor.current = null;
+    const tile = document.querySelector('.tools-grid [data-slug="' + saved.slug + '"]');
+    if (!tile) return;
+    const rect = tile.getBoundingClientRect();
+    const header = document.querySelector('.tools-header')?.getBoundingClientRect().bottom || 0;
+    const position = Math.max(header + 6, Math.min(saved.top, window.innerHeight - rect.height - 8));
+    tile.focus({ preventScroll: true });
+    window.scrollBy({ top: rect.top - position, behavior: 'instant' });
+  }, [activeTool]);
+
   // SPA-переход по внутренним ссылкам (href остаётся для SEO/новой вкладки).
   const go = (path) => (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button === 1) {
       return;
     }
     event.preventDefault();
+    setMenuOpen(false);
     if (path === '/tools') {
-      setClientsOnly(false);
+      catalogAnchor.current = null;
       setSearch('');
-      if (!activeTool && clientsOnly) {
-        const url = new URL(location.href);
-        url.searchParams.delete('group');
-        window.history.replaceState(window.history.state,'',url);
-      }
+      setGroup('');
+      if (!activeTool) window.scrollTo({ top: 0, behavior: 'instant' });
+    } else if (compact && !activeTool && event.currentTarget.dataset.slug) {
+      catalogAnchor.current = { slug: event.currentTarget.dataset.slug, top: event.currentTarget.getBoundingClientRect().top };
     }
     onNavigate?.(lang === 'en' && path.startsWith('/') && !path.startsWith('/en/') ? (path === '/' ? '/en' : '/en' + path) : path);
   };
@@ -207,33 +385,37 @@ function ToolsStudio({
   }, [activeTool]);
   useEffect(() => { try { localStorage.setItem('vt-recent-tools',JSON.stringify(recents)); } catch { /* optional */ } }, [recents]);
 
-  const [clientsOnly, setClientsOnly] = useState(() => new URLSearchParams(location.search).get('group') === 'clients');
-  useEffect(() => {
-    const syncCollection = () => setClientsOnly(new URLSearchParams(location.search).get('group') === 'clients');
-    window.addEventListener('popstate', syncCollection);
-    return () => window.removeEventListener('popstate', syncCollection);
-  }, []);
-  const filteredTools = useMemo(() => {
-    const normalize = s => s.toLowerCase().replaceAll('ё','е').replace(/[-/]/g,' ');
-    const words = normalize(search.trim()).split(/\s+/);
-    const aliases = {
-      'audio-converter':'конвертер аудио звук из видео wma ogg aac alac tta webm wavpack',
-      'light-studio':'свет glow radiant wmy wme свечение неон', 'cdr-converter':'корел корелдрав corel draw crd pdf',
-      'stem-splitter':'стемы минусовка разделение вокала vocals instrumental karaoke', 'yt-thumbnail':'ютуб превью обложка youtube thumbnail',
-      'audio-enhancer':'улучшить звук шумоподавление denoise', 'font-pairs':'подобрать шрифты',
-    };
-    return TOOLS.filter(tool => {
-      if (clientsOnly && tool.categoryId !== 'clients') return false;
-      const haystack = normalize([tool.slug, tool.categoryId === 'clients' ? 'для клиентов for clients' : '',tool.ru.title,tool.en.title,tool.ru.desc,tool.en.desc,aliases[tool.slug]].join(' '));
-      return words.every(w => haystack.includes(w));
-    });
-  }, [search, clientsOnly]);
+  const filteredTools = useMemo(() => findTools(search, group), [search, group]);
+  const catalogPath = '/tools' + (group ? '?group=' + group : '');
+  function backToCatalog(event) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button === 1) return;
+    event.preventDefault();
+    onNavigate?.(base + catalogPath);
+  }
+  const RecentList = compact ? 'details' : 'div';
+  const RecentHeading = compact ? 'summary' : 'strong';
+  const promo = !group && !search && (
+    <section className="tools-vravio">
+      <div className="tools-vravio-text">
+        <span className="tools-vravio-eyebrow">{ui.vravioEyebrow}</span>
+        <h2>{ui.vravioTitle}</h2>
+        <p>{ui.vravioText}</p>
+      </div>
+      <a className="tools-btn primary tools-vravio-btn" href="https://felworynew-sudo.github.io/VRAVIO-unified/" target="_blank" rel="noopener noreferrer">
+        {ui.vravioBtn} ↗
+      </a>
+    </section>
+  );
 
   return (
     <div className={dragging ? 'tools-studio is-dragging' : 'tools-studio'} data-lang={lang}>
       {/* Хедер студии */}
       <header className="tools-header">
         <div className="tools-header-left">
+          {compact && <button className="vt-open-menu" type="button" aria-haspopup="dialog" aria-expanded={menuOpen}
+            aria-label={lang === 'ru' ? 'Меню инструментов' : 'Tools menu'} onClick={() => setMenuOpen(true)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18" /></svg>
+          </button>}
           <button
             type="button"
             className="tools-sb-btn"
@@ -256,6 +438,7 @@ function ToolsStudio({
           <div className="tools-lang" role="group" aria-label="Language">
             <button
               type="button"
+              aria-pressed={lang === 'ru'}
               className={lang === 'ru' ? 'is-active' : ''}
               onClick={() => onLanguageChange?.('ru')}
             >
@@ -263,17 +446,22 @@ function ToolsStudio({
             </button>
             <button
               type="button"
+              aria-pressed={lang === 'en'}
               className={lang === 'en' ? 'is-active' : ''}
               onClick={() => onLanguageChange?.('en')}
             >
               EN
             </button>
           </div>
-          <a href="/" className="tools-exit" onClick={go('/')}>
+          <a href={base + '/'} aria-label={ui.toMainSite} className="tools-exit" onClick={go('/')}>
             ← {ui.toMainSite}
           </a>
         </div>
       </header>
+
+      {compact && menuOpen && (
+        <MobileToolsMenu lang={lang} ui={ui} go={go} activeTool={activeTool} onDismiss={() => setMenuOpen(false)} />
+      )}
 
       <div className="tools-body" style={{ '--t-sidebar': sidebarOpen ? `${sidebarW}px` : '0px' }}>
         {sidebarOpen && <span className="tools-sb-resize" style={{ left: sidebarW }} onPointerDown={startSidebarResize} title="↔" aria-hidden="true" />}
@@ -281,7 +469,7 @@ function ToolsStudio({
         <aside className={sidebarOpen ? 'tools-sidebar' : 'tools-sidebar is-hidden'}>
           <a
             href={lang === 'en' ? '/en/tools' : '/tools'}
-            className={!activeTool && !clientsOnly ? 'tools-side-all is-active' : 'tools-side-all'}
+            className={!activeTool && !group ? 'tools-side-all is-active' : 'tools-side-all'}
             onClick={go('/tools')}
           >
             <PxIcon src="papka-zheltaya.png" emoji="📂" className="tools-side-icon" /> {ui.all} <span className="tools-side-count">{TOOLS.length}</span>
@@ -354,62 +542,54 @@ function ToolsStudio({
         {/* Основная область */}
         <main className="tools-main">
           {activeTool ? (
-            <ToolView key={activeTool.slug} tool={activeTool} lang={lang} ui={ui} onBack={go('/tools')} go={go} />
+            <ToolView key={activeTool.slug} tool={activeTool} lang={lang} ui={ui}
+              catalogPath={catalogPath} onBack={backToCatalog} filtered={!!group || !!search} go={go} />
           ) : (
             <>
               <section className="tools-hero">
                 <div className="tools-hero-inner">
-                  <span className="tools-hero-eyebrow">{STUDIO_NAME[lang]} · {ui.count(clientsOnly ? getToolsByCategory('clients').length : readyCount)}</span>
+                  <span className="tools-hero-eyebrow">{STUDIO_NAME[lang]} · {ui.count(group ? toolsByGroup.get(group).length : readyCount)}</span>
                   <h1>{clientsOnly ? (lang === 'ru' ? 'Инструменты для клиентов' : 'Tools for clients') : ui.heroTitle}</h1>
                   <p>{clientsOnly ? (lang === 'ru'
                     ? 'Сравните обложки, рассчитайте бюджет, составьте бриф и отметьте правки на макете. Файлы обрабатываются в браузере.'
                     : 'Compare thumbnails, estimate costs, prepare a brief and mark changes on a design. Files stay in your browser.') : ui.heroSubtitle}</p>
-                  <input
-                    type="search"
-                    className="tools-search"
-                    aria-label={ui.search} placeholder={ui.search}
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                  />
+                  <ToolSearch value={search} onChange={setSearch} lang={lang} ui={ui} />
                   <a
-                    className="tools-api-jump"
+                    className="tools-api-jump" aria-label={ui.apiJump}
                     href="#api"
                     onClick={(event) => {
                       event.preventDefault();
-                      document.getElementById('api')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      document.getElementById('api')?.scrollIntoView({ behavior: compact ? 'instant' : 'smooth', block: 'start' });
                     }}
                   >
-                    {ui.apiJump}
+                    {compact ? 'API ↓' : ui.apiJump}
                   </a>
                 </div>
               </section>
 
               <nav className="vt-targets" aria-label={lang === 'ru' ? 'Выбор инструментов' : 'Tool collection'}>
-                {[false,true].map(value => <button key={String(value)} type="button" className={'tool-btn' + (clientsOnly === value ? ' primary' : '')}
-                  aria-pressed={clientsOnly === value} onClick={() => {
-                    setSearch(''); setClientsOnly(value);
-                    const url = new URL(location.href);
-                    if (value) url.searchParams.set('group', 'clients'); else url.searchParams.delete('group');
-                    window.history.replaceState(window.history.state,'',url);
-                  }}>{value ? (lang === 'ru' ? 'Для клиентов' : 'For clients') : ui.all} · {value ? getToolsByCategory('clients').length : TOOLS.length}</button>)}
+                <label className="vt-group-select" hidden={!compact && (!group || clientsOnly)}>
+                  <select value={group} aria-label={lang === 'ru' ? 'Категория' : 'Category'} onChange={e => changeGroup(e.target.value)}>
+                    <option value="">{lang === 'ru' ? 'Все категории' : 'All categories'}</option>
+                    {groups.map(cat => <option key={cat.id} value={cat.id}>{cat[lang]}</option>)}
+                  </select>
+                </label>
+                {['', 'clients'].map(id => <button key={id} type="button"
+                  className={'tool-btn' + (group === id ? ' primary' : '') + (id ? ' vt-clients' : ' vt-all')}
+                  aria-pressed={group === id} onClick={() => { setSearch(''); changeGroup(id && compact && clientsOnly ? '' : id); }}>
+                  {id ? (lang === 'ru' ? 'Для клиентов' : 'For clients') : ui.all} · {id ? toolsByGroup.get(id).length : TOOLS.length}
+                </button>)}
               </nav>
-              {!clientsOnly && !search && <section className="tools-vravio">
-                <div className="tools-vravio-text">
-                  <span className="tools-vravio-eyebrow">{ui.vravioEyebrow}</span>
-                  <h2>{ui.vravioTitle}</h2>
-                  <p>{ui.vravioText}</p>
-                </div>
-                <a className="tools-btn primary tools-vravio-btn" href="https://felworynew-sudo.github.io/VRAVIO-unified/" target="_blank" rel="noopener noreferrer">
-                  {ui.vravioBtn} ↗
-                </a>
-              </section>}
+              {!compact && promo}
 
-              {!clientsOnly && !search && recents.length > 0 && <nav className="vt-recent" aria-label={lang === 'ru' ? 'Недавние' : 'Recent'}>
-                <strong>{lang === 'ru' ? 'Недавние' : 'Recent'}</strong>
-                {recents.map(slug => <a key={slug} href={(lang === 'en' ? '/en' : '') + buildToolPath(slug)} onClick={go(buildToolPath(slug))}>{getToolBySlug(slug)[lang].title}</a>)}
-                <button type="button" className="tool-btn small ghost" onClick={() => setRecents([])}>{lang === 'ru' ? 'Очистить' : 'Clear'}</button>
+              {!group && !search && recents.length > 0 && <nav className="vt-recent" aria-label={lang === 'ru' ? 'Недавние' : 'Recent'}>
+                <RecentList>
+                  <RecentHeading>{lang === 'ru' ? 'Недавние' : 'Recent'}{compact && ' · ' + recents.length}</RecentHeading>
+                  {recents.map(slug => <a key={slug} href={base + buildToolPath(slug)} onClick={go(buildToolPath(slug))}>{getToolBySlug(slug)[lang].title}</a>)}
+                  <button type="button" className="tool-btn small ghost" onClick={() => setRecents([])}>{lang === 'ru' ? 'Очистить' : 'Clear'}</button>
+                </RecentList>
               </nav>}
-              {search && <p role="status">{lang === 'ru' ? 'Найдено' : 'Results'} · {filteredTools.length} <button type="button" className="tool-btn small ghost" onClick={() => setSearch('')}>{lang === 'ru' ? 'Сбросить поиск' : 'Clear search'}</button></p>}
+              {(search || group) && <p className="vt-result-count" role="status">{lang === 'ru' ? 'Найдено' : 'Results'} · {filteredTools.length} <button type="button" className="tool-btn small ghost" onClick={() => { setSearch(''); changeGroup(''); }}>{lang === 'ru' ? 'Сбросить' : 'Reset'}</button></p>}
               {filteredTools.length === 0 ? (
                 <p className="tools-empty">{ui.nothing}</p>
               ) : (
@@ -426,6 +606,7 @@ function ToolsStudio({
                 </div>
               )}
 
+              {compact && promo}
               <section className="tools-ideas">
                 <div>
                   <h2>{ui.ideasTitle}</h2>
@@ -468,7 +649,7 @@ function ToolCard({ tool, lang, ui, onOpen }) {
     );
   }
   return (
-    <a href={(lang === 'en' ? '/en' : '') + buildToolPath(tool.slug)} className="tool-card" onClick={onOpen}>
+    <a href={(lang === 'en' ? '/en' : '') + buildToolPath(tool.slug)} className="tool-card" data-slug={tool.slug} onClick={onOpen}>
       <PxIcon src={tool.img} emoji={tool.icon} className="tool-card-icon" />
       <h3>{tool[lang].title}</h3>
       <p>{tool[lang].desc}</p>
@@ -486,16 +667,26 @@ class ToolBoundary extends Component {
   }
 }
 
-function ToolView({ tool, lang, ui, onBack, go }) {
+function ToolView({ tool, lang, ui, onBack, catalogPath, filtered, go }) {
   const ToolComponent = tool.component;
   const howto = toolHowto(tool, lang);
   const faqs = toolFaqs(tool, lang);
   const related = relatedTools(tool, TOOLS);
+  const guide = <a href="#tool-guide" onClick={e => {
+    e.preventDefault();
+    const section = document.getElementById('tool-guide');
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView({ block: 'start' });
+  }}>{lang === 'ru' ? 'Как пользоваться' : 'How to use'} ↓</a>;
   return (
     <div className="tool-view" data-tool={tool.slug}>
-      <a href={lang === 'en' ? '/en/tools' : '/tools'} className="tool-back" onClick={onBack}>
-        <img src="/tools/icons/strelka-vlevo.png" alt="" className="px-icon tb-arrow" /> {ui.back}
-      </a>
+      <div className="vt-tool-nav">
+        <a href={(lang === 'en' ? '/en' : '') + catalogPath} className="tool-back" onClick={onBack}>
+          <img src="/tools/icons/strelka-vlevo.png" alt="" className="px-icon tb-arrow" />
+          {filtered ? (lang === 'ru' ? 'К результатам' : 'Back to results') : ui.back}
+        </a>
+        {guide}
+      </div>
       <header className="tool-view-head">
         <PxIcon src={tool.img} emoji={tool.icon} className="tool-view-icon" />
         <div>
@@ -506,7 +697,7 @@ function ToolView({ tool, lang, ui, onBack, go }) {
           )}
         </div>
       </header>
-      <div className="vt-first-step"><span>{howto[0]}</span><a href="#tool-guide" onClick={e => { e.preventDefault(); document.getElementById('tool-guide')?.focus(); }}>{lang === 'ru' ? 'Как пользоваться' : 'How to use'} ↓</a></div>
+      <div className="vt-first-step"><span>{howto[0]}</span>{guide}</div>
       <ToolBoundary lang={lang}>
         <Suspense fallback={<div className="tool-loading" role="status">{lang === 'ru' ? 'Загрузка…' : 'Loading…'}</div>}>
           {ToolComponent ? <ToolComponent language={lang} go={go} /> : null}
