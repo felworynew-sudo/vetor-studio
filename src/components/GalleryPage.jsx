@@ -115,7 +115,7 @@ function GalleryPage({
             if (itemCategory === 'large-projects') {
               const coverSrc = item.cover || item.images?.[0]?.src || '/gallery/gallery-placeholder.svg';
               return (
-                <article key={item.id} className="design-case-card" onClick={() => onOpenCase?.(item)}>
+                <article key={item.id} className="design-case-card" data-project={item.id} onClick={() => onOpenCase?.(item)}>
                   {studioEnabled ? (
                     <div className="gallery-tile-actions" onClick={(event) => event.stopPropagation()}>
                       <button type="button" className="gallery-tile-action" onClick={() => onEditItem(item)} aria-label="Edit case" title="Edit case">

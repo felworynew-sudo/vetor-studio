@@ -1,3 +1,12 @@
+.design-case-card[data-project="case-wowmyeyes"] .design-case-media img {
+  object-position: 32% center;
+}
+
+@media (max-width: 1023px) {
+  .design-case-card[data-project="case-wowmyeyes"] { grid-template-columns: 1fr; }
+  .design-case-card[data-project="case-wowmyeyes"] .design-case-media { min-height: 0; aspect-ratio: 16 / 9; }
+}
+
 .case-modal[data-case="case-wowmyeyes"] {
   --ink: #f9f2e7;
   --gold: #efd39a;
