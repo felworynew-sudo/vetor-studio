@@ -4,11 +4,17 @@
   "site": "https://vetor-studio.ru",
   "page": "https://vetor-studio.ru/tools",
   "language": "ru",
-  "generatedAt": "2026-12-24T06:36:29.970Z",
-  "total": 97,
-  "ready": 97,
+  "generatedAt": "2026-12-24T08:05:06.321Z",
+  "total": 107,
+  "ready": 107,
   "soon": 0,
   "categories": [
+    {
+      "id": "clients",
+      "title": "Для клиентов",
+      "titleEn": "For clients",
+      "count": 10
+    },
     {
       "id": "image",
       "title": "Изображения",
@@ -4633,6 +4639,466 @@
           {
             "q": "Is this a vector PDF?",
             "a": "PDF exports a raster copy of the first page. Choose SVG for paths. Fonts and effects may differ."
+          },
+          {
+            "q": "Do I need an account?",
+            "a": "No, this tool is free to use in the browser. Some features require downloading additional components."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "thumbnail-test",
+      "title": "Сравнение превью YouTube",
+      "titleEn": "YouTube thumbnail comparison",
+      "description": "Сравните до четырёх обложек с заголовком и длительностью в мобильной или настольной ленте. Сохраните лист вариантов в PNG.",
+      "descriptionEn": "Compare up to four covers with a title and duration in mobile and desktop feed layouts. Export the comparison as a PNG.",
+      "category": "clients",
+      "categoryTitle": "Для клиентов",
+      "categoryTitleEn": "For clients",
+      "status": "ready",
+      "url": "https://vetor-studio.ru/tools/thumbnail-test",
+      "urlEn": "https://vetor-studio.ru/en/tools/thumbnail-test",
+      "iconUrl": "https://vetor-studio.ru/tools/icons/thumbnail-test.png",
+      "howto": {
+        "ru": [
+          "Выберите от двух до четырёх эскизов и введите заголовок ролика.",
+          "Смените ширину карточки и тему ленты. Проверьте читаемость и сохраните сравнение."
+        ],
+        "en": [
+          "Choose two to four designs and type the video title.",
+          "Change the card size and theme, check legibility and save the comparison."
+        ]
+      },
+      "faqs": {
+        "ru": [
+          {
+            "q": "Можно ли предсказать CTR?",
+            "a": "Страница показывает размер текста и перекрытие таймером. Для измерения кликабельности нужны реальные показы и клики."
+          },
+          {
+            "q": "Нужно ли регистрироваться?",
+            "a": "Нет. Инструмент бесплатный и работает в браузере. Для отдельных функций потребуется загрузить дополнительные компоненты."
+          }
+        ],
+        "en": [
+          {
+            "q": "Can this predict CTR?",
+            "a": "Use the mockup to inspect legibility and timer placement. Measuring CTR requires real impressions and clicks."
+          },
+          {
+            "q": "Do I need an account?",
+            "a": "No, this tool is free to use in the browser. Some features require downloading additional components."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "shorts-safe-zones",
+      "title": "Безопасные зоны для Shorts и Reels",
+      "titleEn": "Shorts and Reels safe zones",
+      "description": "Проверьте вертикальную обложку 9∶16 под плашками Shorts, Reels и TikTok. Подстройте поля и скачайте прозрачную направляющую PNG для редактора.",
+      "descriptionEn": "Preview a vertical cover with Shorts, Reels and TikTok overlays. Adjust margins and download a transparent PNG guide for your editor.",
+      "category": "clients",
+      "categoryTitle": "Для клиентов",
+      "categoryTitleEn": "For clients",
+      "status": "ready",
+      "url": "https://vetor-studio.ru/tools/shorts-safe-zones",
+      "urlEn": "https://vetor-studio.ru/en/tools/shorts-safe-zones",
+      "iconUrl": "https://vetor-studio.ru/tools/icons/shorts-safe-zones.png",
+      "howto": {
+        "ru": [
+          "Добавьте вертикальный кадр и выберите интерфейс площадки.",
+          "Подвиньте границы под длину подписи и скачайте направляющую 1080 × 1920."
+        ],
+        "en": [
+          "Add a vertical frame and choose a platform.",
+          "Adjust for the caption length and download the 1080 × 1920 guide."
+        ]
+      },
+      "faqs": {
+        "ru": [
+          {
+            "q": "У всех зрителей одинаковые отступы?",
+            "a": "Это ориентиры. Раскладка зависит от устройства, длины описания и версии приложения. Поля можно изменить."
+          },
+          {
+            "q": "Нужно ли регистрироваться?",
+            "a": "Нет. Инструмент бесплатный и работает в браузере. Для отдельных функций потребуется загрузить дополнительные компоненты."
+          }
+        ],
+        "en": [
+          {
+            "q": "Are margins the same on every device?",
+            "a": "The guides are estimates. Layouts vary by device, app version and caption length. Adjust the margins as needed."
+          },
+          {
+            "q": "Do I need an account?",
+            "a": "No, this tool is free to use in the browser. Some features require downloading additional components."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "print-check",
+      "title": "Проверка фото перед печатью",
+      "titleEn": "Photo print size checker",
+      "description": "Рассчитайте разрешение в ppi, проверьте обрезку под реальные размеры отпечатка и сохраните фотографию на странице PDF нужного формата.",
+      "descriptionEn": "Check effective print resolution in ppi, preview cropping at a physical print size and export a PDF page at that size.",
+      "category": "clients",
+      "categoryTitle": "Для клиентов",
+      "categoryTitleEn": "For clients",
+      "status": "ready",
+      "url": "https://vetor-studio.ru/tools/print-check",
+      "urlEn": "https://vetor-studio.ru/en/tools/print-check",
+      "iconUrl": "https://vetor-studio.ru/tools/icons/print-check.png",
+      "howto": {
+        "ru": [
+          "Откройте фотографию и выберите размер отпечатка в сантиметрах.",
+          "Проверьте, что останется в кадре, и сравните доступное разрешение с требованием типографии."
+        ],
+        "en": [
+          "Choose a photo and a print size in centimeters.",
+          "Review the crop and compare effective resolution with your printer’s target."
+        ]
+      },
+      "faqs": {
+        "ru": [
+          {
+            "q": "Повысит ли экспорт PDF детализацию?",
+            "a": "Исходные пиксели ограничивают детализацию. При нехватке разрешения уменьшите размер отпечатка или возьмите более крупный оригинал."
+          },
+          {
+            "q": "Нужно ли регистрироваться?",
+            "a": "Нет. Инструмент бесплатный и работает в браузере. Для отдельных функций потребуется загрузить дополнительные компоненты."
+          }
+        ],
+        "en": [
+          {
+            "q": "Will PDF export increase detail?",
+            "a": "Detail is limited by the source pixels. Try a smaller print or a larger original if resolution is low."
+          },
+          {
+            "q": "Do I need an account?",
+            "a": "No, this tool is free to use in the browser. Some features require downloading additional components."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "thumbnail-budget",
+      "title": "Калькулятор стоимости превью",
+      "titleEn": "YouTube thumbnail cost planner",
+      "description": "Посчитайте бюджет на обложки по графику выпусков, сравните разовые цены и тарифы Vetor. Подготовьте заявку с объёмом на месяц.",
+      "descriptionEn": "Plan thumbnail spending around your upload schedule. Compare Vetor rates and monthly packages and prepare an inquiry.",
+      "category": "clients",
+      "categoryTitle": "Для клиентов",
+      "categoryTitleEn": "For clients",
+      "status": "ready",
+      "url": "https://vetor-studio.ru/tools/thumbnail-budget",
+      "urlEn": "https://vetor-studio.ru/en/tools/thumbnail-budget",
+      "iconUrl": "https://vetor-studio.ru/tools/icons/thumbnail-budget.png",
+      "howto": {
+        "ru": [
+          "Укажите количество выпусков и вариантов обложки на выпуск.",
+          "Выберите тип превью и проверьте расчёт на месяц перед обсуждением заказа."
+        ],
+        "en": [
+          "Enter the number of releases and covers per release.",
+          "Choose a thumbnail style and review the monthly estimate before contacting the studio."
+        ]
+      },
+      "faqs": {
+        "ru": [
+          {
+            "q": "Если объём не совпадает с пакетом?",
+            "a": "Расчёт использует открытые цены за штуку. Условия дополнительных работ согласуются со студией. Автосписаний нет."
+          },
+          {
+            "q": "Нужно ли регистрироваться?",
+            "a": "Нет. Инструмент бесплатный и работает в браузере. Для отдельных функций потребуется загрузить дополнительные компоненты."
+          }
+        ],
+        "en": [
+          {
+            "q": "What if my volume differs from a plan?",
+            "a": "Estimates use published individual rates. Confirm extra work with the studio. There are no automatic charges."
+          },
+          {
+            "q": "Do I need an account?",
+            "a": "No, this tool is free to use in the browser. Some features require downloading additional components."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "design-brief",
+      "title": "Бриф для дизайнера",
+      "titleEn": "Design brief builder",
+      "description": "Сформулируйте задачу на превью, логотип, обложку или ретушь. Скачайте готовое техническое задание с референсами и сроком в PDF или TXT.",
+      "descriptionEn": "Prepare a brief for a thumbnail, logo, cover or retouch. Download project details, references and deadline as PDF or TXT.",
+      "category": "clients",
+      "categoryTitle": "Для клиентов",
+      "categoryTitleEn": "For clients",
+      "status": "ready",
+      "url": "https://vetor-studio.ru/tools/design-brief",
+      "urlEn": "https://vetor-studio.ru/en/tools/design-brief",
+      "iconUrl": "https://vetor-studio.ru/tools/icons/design-brief.png",
+      "howto": {
+        "ru": [
+          "Выберите задачу и опишите аудиторию и ожидаемый результат.",
+          "Укажите формат, ограничения и ссылки. Проверьте текст брифа и сохраните копию."
+        ],
+        "en": [
+          "Choose a project and describe your audience and goal.",
+          "Add formats, constraints and links. Review and save the brief."
+        ]
+      },
+      "faqs": {
+        "ru": [
+          {
+            "q": "Бриф отправляется автоматически?",
+            "a": "Нет. Скачайте документ или скопируйте текст и передайте его выбранному исполнителю самостоятельно."
+          },
+          {
+            "q": "Нужно ли регистрироваться?",
+            "a": "Нет. Инструмент бесплатный и работает в браузере. Для отдельных функций потребуется загрузить дополнительные компоненты."
+          }
+        ],
+        "en": [
+          {
+            "q": "Is the brief submitted automatically?",
+            "a": "No. Download the document or copy the text and share it with your chosen designer."
+          },
+          {
+            "q": "Do I need an account?",
+            "a": "No, this tool is free to use in the browser. Some features require downloading additional components."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "youtube-chapters",
+      "title": "Таймкоды и главы YouTube",
+      "titleEn": "YouTube chapters and timestamps",
+      "description": "Соберите главы для описания видео. Проверьте начальную отметку, порядок, длительность и повторы, затем скопируйте готовый список.",
+      "descriptionEn": "Build video chapters, check starting time, order, duration and duplicates and copy the formatted list to the description.",
+      "category": "clients",
+      "categoryTitle": "Для клиентов",
+      "categoryTitleEn": "For clients",
+      "status": "ready",
+      "url": "https://vetor-studio.ru/tools/youtube-chapters",
+      "urlEn": "https://vetor-studio.ru/en/tools/youtube-chapters",
+      "iconUrl": "https://vetor-studio.ru/tools/icons/youtube-chapters.png",
+      "howto": {
+        "ru": [
+          "Вставьте список отметок с названиями, по одной главе на строку.",
+          "Укажите полную длительность ролика, устраните предупреждения и скопируйте главы."
+        ],
+        "en": [
+          "Paste timestamped titles, one chapter per line.",
+          "Enter the video duration, fix warnings and copy the chapters."
+        ]
+      },
+      "faqs": {
+        "ru": [
+          {
+            "q": "Почему последняя глава требует длительность ролика?",
+            "a": "Конец последней главы совпадает с концом ролика. Без общей длительности её длину вычислить нельзя."
+          },
+          {
+            "q": "Нужно ли регистрироваться?",
+            "a": "Нет. Инструмент бесплатный и работает в браузере. Для отдельных функций потребуется загрузить дополнительные компоненты."
+          }
+        ],
+        "en": [
+          {
+            "q": "Why does the last chapter need a video duration?",
+            "a": "It ends with the video. Its length is unknown without the total duration."
+          },
+          {
+            "q": "Do I need an account?",
+            "a": "No, this tool is free to use in the browser. Some features require downloading additional components."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "subtitle-converter",
+      "title": "Конвертер субтитров SRT, VTT и SBV",
+      "titleEn": "SRT, VTT and SBV subtitle converter",
+      "description": "Переведите текстовые субтитры между SRT, WebVTT и SBV, сдвиньте все реплики на заданное время или получите расшифровку TXT.",
+      "descriptionEn": "Convert SRT, WebVTT and SBV captions, adjust the timing of all cues or export a plain text transcript.",
+      "category": "clients",
+      "categoryTitle": "Для клиентов",
+      "categoryTitleEn": "For clients",
+      "status": "ready",
+      "url": "https://vetor-studio.ru/tools/subtitle-converter",
+      "urlEn": "https://vetor-studio.ru/en/tools/subtitle-converter",
+      "iconUrl": "https://vetor-studio.ru/tools/icons/subtitle-converter.png",
+      "howto": {
+        "ru": [
+          "Выберите файл UTF-8 или вставьте субтитры с таймкодами.",
+          "Введите сдвиг в миллисекундах, проверьте первые строки и выберите выходной формат."
+        ],
+        "en": [
+          "Choose a UTF-8 file or paste timed captions.",
+          "Enter a shift in milliseconds, check the first cues and select the output format."
+        ]
+      },
+      "faqs": {
+        "ru": [
+          {
+            "q": "Как исправить отставание субтитров на полсекунды?",
+            "a": "Укажите −500 мс. Если реплика уйдёт за начало ролика, редактор попросит уменьшить сдвиг."
+          },
+          {
+            "q": "Нужно ли регистрироваться?",
+            "a": "Нет. Инструмент бесплатный и работает в браузере. Для отдельных функций потребуется загрузить дополнительные компоненты."
+          }
+        ],
+        "en": [
+          {
+            "q": "How can I fix subtitles that appear half a second late?",
+            "a": "Enter −500 ms. Reduce the shift if a cue would start before the video."
+          },
+          {
+            "q": "Do I need an account?",
+            "a": "No, this tool is free to use in the browser. Some features require downloading additional components."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "utm-builder",
+      "title": "Генератор UTM-ссылок и QR",
+      "titleEn": "UTM link and QR builder",
+      "description": "Соберите ссылку для рекламы, Telegram и описаний YouTube. Сохраните параметры страницы, добавьте UTM-метки и скачайте QR-код.",
+      "descriptionEn": "Tag links for ads, Telegram and YouTube descriptions. Keep existing page parameters, add UTM tags and save a QR code.",
+      "category": "clients",
+      "categoryTitle": "Для клиентов",
+      "categoryTitleEn": "For clients",
+      "status": "ready",
+      "url": "https://vetor-studio.ru/tools/utm-builder",
+      "urlEn": "https://vetor-studio.ru/en/tools/utm-builder",
+      "iconUrl": "https://vetor-studio.ru/tools/icons/utm-builder.png",
+      "howto": {
+        "ru": [
+          "Вставьте адрес страницы и задайте источник, канал и кампанию.",
+          "Проверьте итоговый адрес. Скопируйте его или сохраните QR для печати."
+        ],
+        "en": [
+          "Paste a landing page address and set source, medium and campaign.",
+          "Review the final URL and copy it or download the QR for print."
+        ]
+      },
+      "faqs": {
+        "ru": [
+          {
+            "q": "Что будет с метками в исходной ссылке?",
+            "a": "Пять стандартных UTM-полей заменяются значениями формы. Другие параметры и фрагмент после решётки сохраняются."
+          },
+          {
+            "q": "Нужно ли регистрироваться?",
+            "a": "Нет. Инструмент бесплатный и работает в браузере. Для отдельных функций потребуется загрузить дополнительные компоненты."
+          }
+        ],
+        "en": [
+          {
+            "q": "What happens to tags in the source URL?",
+            "a": "The five standard campaign fields are replaced by the form. Other parameters and the page fragment are retained."
+          },
+          {
+            "q": "Do I need an account?",
+            "a": "No, this tool is free to use in the browser. Some features require downloading additional components."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "carousel-splitter",
+      "title": "Нарезка панорамы для карусели",
+      "titleEn": "Panorama carousel splitter",
+      "description": "Разрежьте широкий макет на 2–10 бесшовных слайдов для соцсетей. Выберите пропорции, положение кадра и скачайте нумерованные PNG в ZIP.",
+      "descriptionEn": "Slice a wide image into 2–10 connected slides. Choose aspect ratio and crop alignment, then download numbered PNGs in a ZIP.",
+      "category": "clients",
+      "categoryTitle": "Для клиентов",
+      "categoryTitleEn": "For clients",
+      "status": "ready",
+      "url": "https://vetor-studio.ru/tools/carousel-splitter",
+      "urlEn": "https://vetor-studio.ru/en/tools/carousel-splitter",
+      "iconUrl": "https://vetor-studio.ru/tools/icons/carousel-splitter.png",
+      "howto": {
+        "ru": [
+          "Откройте широкий исходник и задайте количество слайдов.",
+          "Проверьте линии стыков и положение текста. Скачайте архив в порядке публикации."
+        ],
+        "en": [
+          "Choose a wide source image and a slide count.",
+          "Check the seams and text placement. Download the numbered archive."
+        ]
+      },
+      "faqs": {
+        "ru": [
+          {
+            "q": "Как избежать зазоров между слайдами?",
+            "a": "Не оставляйте поля между фрагментами исходника. Слайды вырезаются последовательно из единой композиции."
+          },
+          {
+            "q": "Нужно ли регистрироваться?",
+            "a": "Нет. Инструмент бесплатный и работает в браузере. Для отдельных функций потребуется загрузить дополнительные компоненты."
+          }
+        ],
+        "en": [
+          {
+            "q": "How do I avoid gaps between slides?",
+            "a": "Keep the original design continuous. Slides are cut in order from a single composition."
+          },
+          {
+            "q": "Do I need an account?",
+            "a": "No, this tool is free to use in the browser. Some features require downloading additional components."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "design-feedback",
+      "title": "Правки на макете",
+      "titleEn": "Design feedback pins",
+      "description": "Отметьте места правок на изображении, добавьте комментарии и передайте дизайнеру один PDF с пронумерованными замечаниями или PNG с метками.",
+      "descriptionEn": "Pin feedback to an image and send your designer a numbered PDF with comments or a marked-up PNG.",
+      "category": "clients",
+      "categoryTitle": "Для клиентов",
+      "categoryTitleEn": "For clients",
+      "status": "ready",
+      "url": "https://vetor-studio.ru/tools/design-feedback",
+      "urlEn": "https://vetor-studio.ru/en/tools/design-feedback",
+      "iconUrl": "https://vetor-studio.ru/tools/icons/design-feedback.png",
+      "howto": {
+        "ru": [
+          "Загрузите макет и нажмите на участок, который нужно изменить.",
+          "Напишите комментарий к каждой точке. Сохраните итоговый PDF с изображением и списком правок."
+        ],
+        "en": [
+          "Add a design and select an area to change.",
+          "Write a comment for each pin and save the PDF with the image and feedback list."
+        ]
+      },
+      "faqs": {
+        "ru": [
+          {
+            "q": "Как связаны метки и комментарии?",
+            "a": "Номера на макете соответствуют списку в PDF. После удаления метки номера пересчитываются."
+          },
+          {
+            "q": "Нужно ли регистрироваться?",
+            "a": "Нет. Инструмент бесплатный и работает в браузере. Для отдельных функций потребуется загрузить дополнительные компоненты."
+          }
+        ],
+        "en": [
+          {
+            "q": "How are notes linked to the design?",
+            "a": "Pin numbers match the list in the PDF. Deleting a pin renumbers the remaining notes."
           },
           {
             "q": "Do I need an account?",

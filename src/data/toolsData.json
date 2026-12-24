@@ -1,6 +1,13 @@
 {
   "categories": [
     {
+      "id": "clients",
+      "ru": "Для клиентов",
+      "en": "For clients",
+      "icon": "📋",
+      "img": "design-brief.png"
+    },
+    {
       "id": "image",
       "ru": "Изображения",
       "en": "Images",
@@ -1516,6 +1523,156 @@
         "desc": "Convert the first page of a CorelDRAW file into SVG, PNG, JPG or a raster PDF. Export Windows CRD text cards to PDF or TXT."
       },
       "img": "cdr-converter.png"
+    },
+    {
+      "slug": "thumbnail-test",
+      "categoryId": "clients",
+      "status": "ready",
+      "icon": "▶️",
+      "ru": {
+        "title": "Сравнение превью YouTube",
+        "desc": "Сравните до четырёх обложек с заголовком и длительностью в мобильной или настольной ленте. Сохраните лист вариантов в PNG."
+      },
+      "en": {
+        "title": "YouTube thumbnail comparison",
+        "desc": "Compare up to four covers with a title and duration in mobile and desktop feed layouts. Export the comparison as a PNG."
+      },
+      "img": "thumbnail-test.png"
+    },
+    {
+      "slug": "shorts-safe-zones",
+      "categoryId": "clients",
+      "status": "ready",
+      "icon": "📱",
+      "ru": {
+        "title": "Безопасные зоны для Shorts и Reels",
+        "desc": "Проверьте вертикальную обложку 9∶16 под плашками Shorts, Reels и TikTok. Подстройте поля и скачайте прозрачную направляющую PNG для редактора."
+      },
+      "en": {
+        "title": "Shorts and Reels safe zones",
+        "desc": "Preview a vertical cover with Shorts, Reels and TikTok overlays. Adjust margins and download a transparent PNG guide for your editor."
+      },
+      "img": "shorts-safe-zones.png"
+    },
+    {
+      "slug": "print-check",
+      "categoryId": "clients",
+      "status": "ready",
+      "icon": "🖨️",
+      "ru": {
+        "title": "Проверка фото перед печатью",
+        "desc": "Рассчитайте разрешение в ppi, проверьте обрезку под реальные размеры отпечатка и сохраните фотографию на странице PDF нужного формата."
+      },
+      "en": {
+        "title": "Photo print size checker",
+        "desc": "Check effective print resolution in ppi, preview cropping at a physical print size and export a PDF page at that size."
+      },
+      "img": "print-check.png"
+    },
+    {
+      "slug": "thumbnail-budget",
+      "categoryId": "clients",
+      "status": "ready",
+      "icon": "🧮",
+      "ru": {
+        "title": "Калькулятор стоимости превью",
+        "desc": "Посчитайте бюджет на обложки по графику выпусков, сравните разовые цены и тарифы Vetor. Подготовьте заявку с объёмом на месяц."
+      },
+      "en": {
+        "title": "YouTube thumbnail cost planner",
+        "desc": "Plan thumbnail spending around your upload schedule. Compare Vetor rates and monthly packages and prepare an inquiry."
+      },
+      "img": "thumbnail-budget.png"
+    },
+    {
+      "slug": "design-brief",
+      "categoryId": "clients",
+      "status": "ready",
+      "icon": "📋",
+      "ru": {
+        "title": "Бриф для дизайнера",
+        "desc": "Сформулируйте задачу на превью, логотип, обложку или ретушь. Скачайте готовое техническое задание с референсами и сроком в PDF или TXT."
+      },
+      "en": {
+        "title": "Design brief builder",
+        "desc": "Prepare a brief for a thumbnail, logo, cover or retouch. Download project details, references and deadline as PDF or TXT."
+      },
+      "img": "design-brief.png"
+    },
+    {
+      "slug": "youtube-chapters",
+      "categoryId": "clients",
+      "status": "ready",
+      "icon": "🕘",
+      "ru": {
+        "title": "Таймкоды и главы YouTube",
+        "desc": "Соберите главы для описания видео. Проверьте начальную отметку, порядок, длительность и повторы, затем скопируйте готовый список."
+      },
+      "en": {
+        "title": "YouTube chapters and timestamps",
+        "desc": "Build video chapters, check starting time, order, duration and duplicates and copy the formatted list to the description."
+      },
+      "img": "youtube-chapters.png"
+    },
+    {
+      "slug": "subtitle-converter",
+      "categoryId": "clients",
+      "status": "ready",
+      "icon": "💬",
+      "ru": {
+        "title": "Конвертер субтитров SRT, VTT и SBV",
+        "desc": "Переведите текстовые субтитры между SRT, WebVTT и SBV, сдвиньте все реплики на заданное время или получите расшифровку TXT."
+      },
+      "en": {
+        "title": "SRT, VTT and SBV subtitle converter",
+        "desc": "Convert SRT, WebVTT and SBV captions, adjust the timing of all cues or export a plain text transcript."
+      },
+      "img": "subtitle-converter.png"
+    },
+    {
+      "slug": "utm-builder",
+      "categoryId": "clients",
+      "status": "ready",
+      "icon": "🔗",
+      "ru": {
+        "title": "Генератор UTM-ссылок и QR",
+        "desc": "Соберите ссылку для рекламы, Telegram и описаний YouTube. Сохраните параметры страницы, добавьте UTM-метки и скачайте QR-код."
+      },
+      "en": {
+        "title": "UTM link and QR builder",
+        "desc": "Tag links for ads, Telegram and YouTube descriptions. Keep existing page parameters, add UTM tags and save a QR code."
+      },
+      "img": "utm-builder.png"
+    },
+    {
+      "slug": "carousel-splitter",
+      "categoryId": "clients",
+      "status": "ready",
+      "icon": "🖼️",
+      "ru": {
+        "title": "Нарезка панорамы для карусели",
+        "desc": "Разрежьте широкий макет на 2–10 бесшовных слайдов для соцсетей. Выберите пропорции, положение кадра и скачайте нумерованные PNG в ZIP."
+      },
+      "en": {
+        "title": "Panorama carousel splitter",
+        "desc": "Slice a wide image into 2–10 connected slides. Choose aspect ratio and crop alignment, then download numbered PNGs in a ZIP."
+      },
+      "img": "carousel-splitter.png"
+    },
+    {
+      "slug": "design-feedback",
+      "categoryId": "clients",
+      "status": "ready",
+      "icon": "📍",
+      "ru": {
+        "title": "Правки на макете",
+        "desc": "Отметьте места правок на изображении, добавьте комментарии и передайте дизайнеру один PDF с пронумерованными замечаниями или PNG с метками."
+      },
+      "en": {
+        "title": "Design feedback pins",
+        "desc": "Pin feedback to an image and send your designer a numbered PDF with comments or a marked-up PNG."
+      },
+      "img": "design-feedback.png"
     }
   ]
 }

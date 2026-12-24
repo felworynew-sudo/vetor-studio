@@ -183,6 +183,15 @@ function ToolsStudio({
       return;
     }
     event.preventDefault();
+    if (path === '/tools') {
+      setClientsOnly(false);
+      setSearch('');
+      if (!activeTool && clientsOnly) {
+        const url = new URL(location.href);
+        url.searchParams.delete('group');
+        window.history.replaceState(window.history.state,'',url);
+      }
+    }
     onNavigate?.(lang === 'en' && path.startsWith('/') && !path.startsWith('/en/') ? (path === '/' ? '/en' : '/en' + path) : path);
   };
 
@@ -198,6 +207,12 @@ function ToolsStudio({
   }, [activeTool]);
   useEffect(() => { try { localStorage.setItem('vt-recent-tools',JSON.stringify(recents)); } catch { /* optional */ } }, [recents]);
 
+  const [clientsOnly, setClientsOnly] = useState(() => new URLSearchParams(location.search).get('group') === 'clients');
+  useEffect(() => {
+    const syncCollection = () => setClientsOnly(new URLSearchParams(location.search).get('group') === 'clients');
+    window.addEventListener('popstate', syncCollection);
+    return () => window.removeEventListener('popstate', syncCollection);
+  }, []);
   const filteredTools = useMemo(() => {
     const normalize = s => s.toLowerCase().replaceAll('ё','е').replace(/[-/]/g,' ');
     const words = normalize(search.trim()).split(/\s+/);
@@ -208,10 +223,11 @@ function ToolsStudio({
       'audio-enhancer':'улучшить звук шумоподавление denoise', 'font-pairs':'подобрать шрифты',
     };
     return TOOLS.filter(tool => {
-      const haystack = normalize([tool.slug,tool.ru.title,tool.en.title,tool.ru.desc,tool.en.desc,aliases[tool.slug]].join(' '));
+      if (clientsOnly && tool.categoryId !== 'clients') return false;
+      const haystack = normalize([tool.slug, tool.categoryId === 'clients' ? 'для клиентов for clients' : '',tool.ru.title,tool.en.title,tool.ru.desc,tool.en.desc,aliases[tool.slug]].join(' '));
       return words.every(w => haystack.includes(w));
     });
-  }, [search]);
+  }, [search, clientsOnly]);
 
   return (
     <div className={dragging ? 'tools-studio is-dragging' : 'tools-studio'} data-lang={lang}>
@@ -265,7 +281,7 @@ function ToolsStudio({
         <aside className={sidebarOpen ? 'tools-sidebar' : 'tools-sidebar is-hidden'}>
           <a
             href={lang === 'en' ? '/en/tools' : '/tools'}
-            className={!activeTool ? 'tools-side-all is-active' : 'tools-side-all'}
+            className={!activeTool && !clientsOnly ? 'tools-side-all is-active' : 'tools-side-all'}
             onClick={go('/tools')}
           >
             <PxIcon src="papka-zheltaya.png" emoji="📂" className="tools-side-icon" /> {ui.all} <span className="tools-side-count">{TOOLS.length}</span>
@@ -343,9 +359,11 @@ function ToolsStudio({
             <>
               <section className="tools-hero">
                 <div className="tools-hero-inner">
-                  <span className="tools-hero-eyebrow">{STUDIO_NAME[lang]} · {ui.count(readyCount)}</span>
-                  <h1>{ui.heroTitle}</h1>
-                  <p>{ui.heroSubtitle}</p>
+                  <span className="tools-hero-eyebrow">{STUDIO_NAME[lang]} · {ui.count(clientsOnly ? getToolsByCategory('clients').length : readyCount)}</span>
+                  <h1>{clientsOnly ? (lang === 'ru' ? 'Инструменты для клиентов' : 'Tools for clients') : ui.heroTitle}</h1>
+                  <p>{clientsOnly ? (lang === 'ru'
+                    ? 'Сравните обложки, рассчитайте бюджет, составьте бриф и отметьте правки на макете. Файлы обрабатываются в браузере.'
+                    : 'Compare thumbnails, estimate costs, prepare a brief and mark changes on a design. Files stay in your browser.') : ui.heroSubtitle}</p>
                   <input
                     type="search"
                     className="tools-search"
@@ -366,7 +384,16 @@ function ToolsStudio({
                 </div>
               </section>
 
-              <section className="tools-vravio">
+              <nav className="vt-targets" aria-label={lang === 'ru' ? 'Выбор инструментов' : 'Tool collection'}>
+                {[false,true].map(value => <button key={String(value)} type="button" className={'tool-btn' + (clientsOnly === value ? ' primary' : '')}
+                  aria-pressed={clientsOnly === value} onClick={() => {
+                    setSearch(''); setClientsOnly(value);
+                    const url = new URL(location.href);
+                    if (value) url.searchParams.set('group', 'clients'); else url.searchParams.delete('group');
+                    window.history.replaceState(window.history.state,'',url);
+                  }}>{value ? (lang === 'ru' ? 'Для клиентов' : 'For clients') : ui.all} · {value ? getToolsByCategory('clients').length : TOOLS.length}</button>)}
+              </nav>
+              {!clientsOnly && !search && <section className="tools-vravio">
                 <div className="tools-vravio-text">
                   <span className="tools-vravio-eyebrow">{ui.vravioEyebrow}</span>
                   <h2>{ui.vravioTitle}</h2>
@@ -375,9 +402,9 @@ function ToolsStudio({
                 <a className="tools-btn primary tools-vravio-btn" href="https://felworynew-sudo.github.io/VRAVIO-unified/" target="_blank" rel="noopener noreferrer">
                   {ui.vravioBtn} ↗
                 </a>
-              </section>
+              </section>}
 
-              {!search && recents.length > 0 && <nav className="vt-recent" aria-label={lang === 'ru' ? 'Недавние' : 'Recent'}>
+              {!clientsOnly && !search && recents.length > 0 && <nav className="vt-recent" aria-label={lang === 'ru' ? 'Недавние' : 'Recent'}>
                 <strong>{lang === 'ru' ? 'Недавние' : 'Recent'}</strong>
                 {recents.map(slug => <a key={slug} href={(lang === 'en' ? '/en' : '') + buildToolPath(slug)} onClick={go(buildToolPath(slug))}>{getToolBySlug(slug)[lang].title}</a>)}
                 <button type="button" className="tool-btn small ghost" onClick={() => setRecents([])}>{lang === 'ru' ? 'Очистить' : 'Clear'}</button>
@@ -485,6 +512,7 @@ function ToolView({ tool, lang, ui, onBack, go }) {
           {ToolComponent ? <ToolComponent language={lang} go={go} /> : null}
         </Suspense>
       </ToolBoundary>
+      {tool.categoryId === 'clients' && <p className="ct-privacy">{lang === 'ru' ? 'Обработка в браузере. Введённые данные не отправляются студии автоматически.' : 'Processed locally. Your input is not automatically sent to the studio.'} <a href="/tools/client-licenses.txt" target="_blank" rel="noreferrer">{lang === 'ru' ? 'Открытый код и лицензии' : 'Open source credits'}</a></p>}
       <ToolOffer tool={tool} lang={lang} />
 
       {/* SEO/UX-контент: как пользоваться, FAQ, смежные инструменты. */}

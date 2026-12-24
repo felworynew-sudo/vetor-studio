@@ -12,6 +12,16 @@ const studioTab = (tab) => lazy(() => import('../components/tools/CssStudio').th
 })));
 
 const READY_COMPONENTS = {
+  'thumbnail-test': lazy(() => import('../components/tools/client/ThumbnailTest')),
+  'shorts-safe-zones': lazy(() => import('../components/tools/client/ShortsZones')),
+  'print-check': lazy(() => import('../components/tools/client/PrintCheck')),
+  'thumbnail-budget': lazy(() => import('../components/tools/client/ThumbnailBudget')),
+  'design-brief': lazy(() => import('../components/tools/client/DesignBrief')),
+  'youtube-chapters': lazy(() => import('../components/tools/client/YoutubeChapters')),
+  'subtitle-converter': lazy(() => import('../components/tools/client/SubtitleConverter')),
+  'utm-builder': lazy(() => import('../components/tools/client/UtmBuilder')),
+  'carousel-splitter': lazy(() => import('../components/tools/client/CarouselSplitter')),
+  'design-feedback': lazy(() => import('../components/tools/client/DesignFeedback')),
   'light-studio': lazy(() => import('../components/tools/LightStudio')),
   'cdr-converter': lazy(() => import('../components/tools/CdrConverter')),
   'image-converter': lazy(() => import('../components/tools/ImageConverter')),

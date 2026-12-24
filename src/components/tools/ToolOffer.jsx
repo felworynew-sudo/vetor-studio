@@ -28,10 +28,10 @@ const offers = {
 
 export function offerKey(tool) {
   const {slug,categoryId} = tool;
-  if (['yt-thumbnail','social-crop-pack','smart-crop','text-3d','rule-of-thirds','cover-art-extractor'].includes(slug)) return 'previews';
+  if (['thumbnail-test','shorts-safe-zones','youtube-chapters','yt-thumbnail','social-crop-pack','smart-crop','text-3d','rule-of-thirds','cover-art-extractor'].includes(slug)) return 'previews';
   if (slug.startsWith('font-') || ['glyph-map','variable-fonts'].includes(slug)) return 'fonts';
-  if (['photo-restore','object-remover','blur-analyzer'].includes(slug)) return 'restore';
-  if (categoryId === 'color' || ['light-studio','mesh-gradient','gradient-generator','favicon-generator','cdr-converter'].includes(slug)) return 'identity';
+  if (['print-check','photo-restore','object-remover','blur-analyzer'].includes(slug)) return 'restore';
+  if (categoryId === 'color' || ['carousel-splitter','light-studio','mesh-gradient','gradient-generator','favicon-generator','cdr-converter'].includes(slug)) return 'identity';
   if (categoryId === 'image' || ['upscaler','background-remover'].includes(slug)) return 'resto';
   return null;
 }

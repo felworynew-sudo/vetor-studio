@@ -50,6 +50,16 @@ export function autoKeywords(title, lang) {
 
 
 const SPECIFIC_FAQS = {
+  'thumbnail-test': {"ru":[{"q":"Можно ли предсказать CTR?","a":"Страница показывает размер текста и перекрытие таймером. Для измерения кликабельности нужны реальные показы и клики."}],"en":[{"q":"Can this predict CTR?","a":"Use the mockup to inspect legibility and timer placement. Measuring CTR requires real impressions and clicks."}]},
+  'shorts-safe-zones': {"ru":[{"q":"У всех зрителей одинаковые отступы?","a":"Это ориентиры. Раскладка зависит от устройства, длины описания и версии приложения. Поля можно изменить."}],"en":[{"q":"Are margins the same on every device?","a":"The guides are estimates. Layouts vary by device, app version and caption length. Adjust the margins as needed."}]},
+  'print-check': {"ru":[{"q":"Повысит ли экспорт PDF детализацию?","a":"Исходные пиксели ограничивают детализацию. При нехватке разрешения уменьшите размер отпечатка или возьмите более крупный оригинал."}],"en":[{"q":"Will PDF export increase detail?","a":"Detail is limited by the source pixels. Try a smaller print or a larger original if resolution is low."}]},
+  'thumbnail-budget': {"ru":[{"q":"Если объём не совпадает с пакетом?","a":"Расчёт использует открытые цены за штуку. Условия дополнительных работ согласуются со студией. Автосписаний нет."}],"en":[{"q":"What if my volume differs from a plan?","a":"Estimates use published individual rates. Confirm extra work with the studio. There are no automatic charges."}]},
+  'design-brief': {"ru":[{"q":"Бриф отправляется автоматически?","a":"Нет. Скачайте документ или скопируйте текст и передайте его выбранному исполнителю самостоятельно."}],"en":[{"q":"Is the brief submitted automatically?","a":"No. Download the document or copy the text and share it with your chosen designer."}]},
+  'youtube-chapters': {"ru":[{"q":"Почему последняя глава требует длительность ролика?","a":"Конец последней главы совпадает с концом ролика. Без общей длительности её длину вычислить нельзя."}],"en":[{"q":"Why does the last chapter need a video duration?","a":"It ends with the video. Its length is unknown without the total duration."}]},
+  'subtitle-converter': {"ru":[{"q":"Как исправить отставание субтитров на полсекунды?","a":"Укажите −500 мс. Если реплика уйдёт за начало ролика, редактор попросит уменьшить сдвиг."}],"en":[{"q":"How can I fix subtitles that appear half a second late?","a":"Enter −500 ms. Reduce the shift if a cue would start before the video."}]},
+  'utm-builder': {"ru":[{"q":"Что будет с метками в исходной ссылке?","a":"Пять стандартных UTM-полей заменяются значениями формы. Другие параметры и фрагмент после решётки сохраняются."}],"en":[{"q":"What happens to tags in the source URL?","a":"The five standard campaign fields are replaced by the form. Other parameters and the page fragment are retained."}]},
+  'carousel-splitter': {"ru":[{"q":"Как избежать зазоров между слайдами?","a":"Не оставляйте поля между фрагментами исходника. Слайды вырезаются последовательно из единой композиции."}],"en":[{"q":"How do I avoid gaps between slides?","a":"Keep the original design continuous. Slides are cut in order from a single composition."}]},
+  'design-feedback': {"ru":[{"q":"Как связаны метки и комментарии?","a":"Номера на макете соответствуют списку в PDF. После удаления метки номера пересчитываются."}],"en":[{"q":"How are notes linked to the design?","a":"Pin numbers match the list in the PDF. Deleting a pin renumbers the remaining notes."}]},
   'cdr-converter': {
     ru: [{q:'Что сохраняется в PDF?',a:'В PDF попадает растровая копия первой страницы CDR. Для дальнейшей работы с контурами выберите SVG. Сложные эффекты и шрифты могут отличаться.'},
       {q:'Чем отличается CRD от CDR?',a:'CDR — рисунок CorelDRAW. CRD может быть картотекой Windows. Из неё читаются текстовые записи MGC и RRG без вложенных объектов.'}],
@@ -303,7 +313,7 @@ export function toolMeta(tool, lang, domain) {
     image:'/og/tools/' + tool.slug + (en ? '-en' : '') + '.png',
     jsonld: [
       { '@context':'https://schema.org','@type':'WebApplication', name:title, description:desc,
-        applicationCategory: ({audio:'MultimediaApplication',utility:'UtilitiesApplication',mood:'LifestyleApplication'})[tool.categoryId] || 'DesignApplication',
+        applicationCategory: ({audio:'MultimediaApplication',utility:'UtilitiesApplication',clients:'UtilitiesApplication',mood:'LifestyleApplication'})[tool.categoryId] || 'DesignApplication',
         operatingSystem:'Web browser', inLanguage:lang, url:domain + path, isAccessibleForFree:true,
         offers:{'@type':'Offer',price:'0',priceCurrency:'RUB'},provider:{'@type':'Organization',name:'Vetor Studio',url:domain} },
       { '@context':'https://schema.org','@type':'FAQPage',mainEntity:toolFaqs(tool,lang).map(f=>({
