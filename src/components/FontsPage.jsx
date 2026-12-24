@@ -10,20 +10,20 @@ const fontsText = {
   ru: {
     eyebrow: 'Шрифты',
     title: 'Авторские шрифты Vetor',
-    lead: 'Авторские гарнитуры с поддержкой кириллицы для заголовков, обложек и брендинга. Купите архив со шрифтами и персональной лицензией прямо на сайте. Оплата через ЮKassa.',
+    lead: 'Vetor Knight, Vetor Variable, LifeCopy и WME для заголовков, обложек и фирменного стиля. Весь набор с персональной PDF-лицензией можно купить через ЮKassa.',
     buy: 'Купить архив',
     createItem: 'Добавить шрифт',
     empty: 'Шрифты пока не добавлены',
-    note: 'Точный состав набора указан в форме оплаты. В архиве также есть инструкция и персональная лицензия.',
+    note: 'В архиве есть инструкция по установке и персональная лицензия в форматах PDF, HTML и TXT.',
   },
   en: {
     eyebrow: 'Fonts',
     title: 'Vetor custom fonts',
-    lead: 'Original Cyrillic typefaces for headlines, covers, and branding. See the list of included fonts and buy the bundle via YooKassa.',
+    lead: 'Vetor Knight, Vetor Variable, LifeCopy and WME for headlines, covers and branding. Buy the complete bundle with a personalized PDF license via YooKassa.',
     buy: 'Buy archive',
     createItem: 'Add font',
     empty: 'No fonts yet',
-    note: 'See the checkout form for the list of included fonts. A readme and a numbered license are included.',
+    note: 'The archive includes installation instructions and a personalized license in PDF, HTML and TXT formats.',
   },
 };
 

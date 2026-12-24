@@ -25,14 +25,13 @@
 - `/opt/fonts-shop/store/` — `product.json` и `fonts/` (загружаются отдельно,
   не коммитятся в публичный репозиторий);
 - `/opt/fonts-shop/.env` — ключи `YOOKASSA_*` (mode 600, владелец `fontshop`);
-- `/opt/fonts-shop/DejaVuSans.ttf` — шрифт для PDF-лицензии (если доступен `fpdf2`;
-  на VPS стоит системный Python 3.9 без pip, сервер использует только stdlib);
+- Для PDF рядом с сервером нужны `certificate.py`, `DejaVuSans.ttf` и `vetorlogo.png`. Логотип экспортируется из `public/logos/vetorlogo.svg` с прозрачным фоном и шириной 1000 пикселей. Для заголовков используется `Heading.ttf` (на сервере копия WME Sans Bold из закрытого каталога). Без него используется основной шрифт.
+- Установите зависимости в окружение сервиса или рядом с сервером командой `python3 -m pip install --target vendor -r requirements.txt`. На хосте без pip допустима распаковка совместимых бинарных колёс в `vendor/` с проверкой контрольных сумм. Файлы шрифтов, содержимое vendor и заказы остаются на сервере.
 - `fonts-shop.service` — systemd-юнит на `127.0.0.1:8098`;
 - Caddy: `handle /fonts/* { reverse_proxy 127.0.0.1:8098 }` в блоке
   `api.vetor-studio.ru`.
 
-Архив всегда содержит `LICENSE.txt`, `LICENSE.html` (для печати/PDF) и `README.txt`;
-`LICENSE.pdf` добавляется автоматически, если в окружении доступен `fpdf2`.
+В каждый архив входят персональная лицензия в PDF, HTML и TXT и инструкция README.txt. При запуске сервер проверяет генерацию PDF до начала приёма платежей. Для тестов рядом с сервером должны быть логотип и DejaVuSans.ttf, путь к шрифту можно передать в FONTS_CERT_FONT.
 
 Проверка: `GET https://api.vetor-studio.ru/fonts/health`.
 

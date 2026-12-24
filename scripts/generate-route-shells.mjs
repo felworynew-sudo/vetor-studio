@@ -220,7 +220,7 @@ const SECTION_META = {
     },
     '/fonts': {
       title: 'Авторские шрифты Vetor — купить кириллические шрифты | Vetor Studio',
-      description: 'Авторские шрифты Vetor с поддержкой кириллицы: акцидентные и текстовые гарнитуры для заголовков, обложек и брендинга. Архив со шрифтами и персональной лицензией. Оплата через ЮKassa.',
+      description: 'Vetor Knight, Vetor Variable, LifeCopy и WME с кириллицей. Шрифты в TTF и WOFF2 для личных и коммерческих проектов с персональной лицензией в PDF.',
       keywords: 'авторские шрифты, скачать шрифт, кириллический шрифт, шрифт с кириллицей, шрифт для заголовков, разработка шрифта на заказ',
       image: '/og/fonts.png',
       service: 'Авторские шрифты и разработка шрифта на заказ',
@@ -280,7 +280,7 @@ const SECTION_META = {
     },
     '/fonts': {
       title: 'Vetor original fonts — buy Cyrillic typefaces | Vetor Studio',
-      description: 'Original Vetor typefaces with Cyrillic support: display and text fonts for headlines, covers, and branding. The archive with fonts and a personal license. Pay online via YooKassa.',
+      description: 'Vetor Knight, Vetor Variable, LifeCopy and WME with Cyrillic support. TTF and WOFF2 fonts with a personalized PDF license for personal and commercial projects.',
       keywords: 'original fonts, buy font, cyrillic font, display font, headline font, custom font design',
       image: '/og/fonts.png',
       service: 'Original fonts and custom typeface design',

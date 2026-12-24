@@ -11,7 +11,9 @@
     "id": "vetor-knight",
     "name": "Vetor Knight",
     "ruStyle": "Рыцарский",
-    "ruDescription": "Рыцарский шрифт с поддержкой кириллицы — для средневековой, геральдической и эпической стилистики.",
+    "ruDescription": "Для гербов, обложек и заголовков в средневековом стиле. В Regular 1.100 есть кириллица, латиница, цифры 0–9, знаки валют и настроенный кернинг. Встраивание разрешено в рамках лицензии.",
+    "enStyle": "Medieval",
+    "enDescription": "For heraldry, covers and medieval titles. Regular 1.100 includes Cyrillic, Latin, digits 0–9, currency symbols and refined kerning. Embedding is allowed under the license.",
     "specimen": "/fonts/vetor-knight.jpg",
     "accentColor": "#b8894a"
   },

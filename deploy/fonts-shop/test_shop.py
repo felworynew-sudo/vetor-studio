@@ -86,6 +86,12 @@ class Checkout(unittest.TestCase):
             self.assertEqual(z.read("fonts/Test.ttf"), b"fixture")
             self.assertIn(numbers[0], z.read("LICENSE.txt").decode())
             self.assertIn("Test", z.read("README.txt").decode())
+            self.assertIsNone(z.testzip())
+            self.assertTrue(z.read("LICENSE.pdf").startswith(b"%PDF-"))
+            self.assertIn(numbers[0], z.read("LICENSE.html").decode())
+            for term in self.shop.LICENSE_TERMS:
+                self.assertIn(term, z.read("LICENSE.html").decode())
+                self.assertIn(term, z.read("LICENSE.txt").decode())
         # The client may finish reading the response before the handler commits.
         reopened = self.shop.Orders(self.shop.DATA_DIR, self.shop.PRODUCT)
         deadline = time.monotonic() + 10

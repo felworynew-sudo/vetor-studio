@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vetor fonts shop endpoint (standalone, stdlib-only + optional fpdf2 for PDF).
+"""Vetor fonts shop endpoint (standalone + ReportLab for PDF).
 
 Публичный сайт остаётся статичным (GitHub Pages): исходники шрифтов и ключи
 ЮKassa лежат только на VPS. Этот сервис создаёт платёж в ЮKassa (тот же
@@ -30,6 +30,7 @@ import ssl
 import logging
 from email.message import EmailMessage
 from orders import Orders
+from certificate import make_license
 import hmac
 import html
 import io
@@ -344,6 +345,16 @@ def mask_email(email):
     return (name[:1] + "***@" + domain) if name else "***@" + domain
 
 
+LICENSE_TERMS = (
+    "Лицензиату предоставляется простая (неисключительная) бессрочная лицензия на использование указанных шрифтов на территории всего мира без ограничения срока, для личных и коммерческих дизайн-проектов лицензиата: графика, логотипы, вывески, полиграфия, упаковка, сайты, приложения, видео, социальные сети и мерч.",
+    "Разрешена установка и использование шрифтов на рабочих устройствах лицензиата (до 5 устройств на одного лицензиата — физическое лицо или одну компанию).",
+    "Разрешено преобразование текста в кривые и встраивание шрифтов в макеты, PDF, видео и веб-страницы в объёме, необходимом для проекта.",
+    "Запрещены перепродажа, сдача в аренду, передача файлов шрифтов третьим лицам, публикация файлов шрифтов в открытом доступе, а также изменение названия шрифта и продажа изменённых версий как самостоятельного шрифтового продукта.",
+    "Авторские права и товарные знаки остаются у правообладателя. Лицензия не подлежит передаче без письменного согласия правообладателя.",
+    "Шрифты предоставляются «как есть», без гарантии пригодности для конкретной задачи. Ответственность правообладателя ограничена стоимостью лицензии.",
+)
+
+
 def license_text(order, product):
     issued = order.get("issued") or datetime.now(timezone.utc).strftime("%d.%m.%Y")
     lines = [
@@ -365,21 +376,9 @@ def license_text(order, product):
     lines += [
         "",
         "УСЛОВИЯ ЛИЦЕНЗИИ:",
-        "1. Лицензиату предоставляется простая (неисключительная) бессрочная лицензия",
-        "   на использование указанных шрифтов на территории всего мира без ограничения",
-        "   срока, для личных и коммерческих дизайн-проектов лицензиата: графика, логотипы,",
-        "   вывески, полиграфия, упаковка, сайты, приложения, видео, социальные сети и мерч.",
-        "2. Разрешена установка и использование шрифтов на рабочих устройствах лицензиата",
-        "   (до 5 устройств на одного лицензиата — физическое лицо или одну компанию).",
-        "3. Разрешено преобразование текста в кривые и встраивание шрифтов в макеты,",
-        "   PDF, видео и веб-страницы в объёме, необходимом для проекта.",
-        "4. Запрещены перепродажа, сдача в аренду, передача файлов шрифтов третьим лицам,",
-        "   публикация файлов шрифтов в открытом доступе, а также изменение названия",
-        "   шрифта и продажа изменённых версий как самостоятельного шрифтового продукта.",
-        "5. Авторские права и товарные знаки остаются у правообладателя. Лицензия",
-        "   не подлежит передаче без письменного согласия правообладателя.",
-        "6. Шрифты предоставляются «как есть», без гарантии пригодности для конкретной",
-        "   задачи. Ответственность правообладателя ограничена стоимостью лицензии.",
+    ]
+    lines.extend("%d. %s" % pair for pair in enumerate(LICENSE_TERMS, 1))
+    lines += [
         "",
         "Лицензия действительна без дополнительного продления. Для расширенных прав",
         "(более 5 устройств, распространение в составе продукта, ребрендинг) свяжитесь",
@@ -390,78 +389,10 @@ def license_text(order, product):
     return "\n".join(lines) + "\n"
 
 
-def license_pdf(order, product):
-    try:
-        from fpdf import FPDF  # type: ignore
-    except Exception:  # noqa: BLE001
-        return None
-    if not CERT_FONT.is_file():
-        return None
-    try:
-        pdf = FPDF(format="A4")
-        pdf.set_auto_page_break(auto=True, margin=18)
-        pdf.add_page()
-        pdf.add_font("Cert", "", str(CERT_FONT))
-        pdf.add_font("Cert", "B", str(CERT_FONT))
-        pdf.set_font("Cert", "B", 18)
-        pdf.cell(0, 14, "Лицензия на использование шрифтов", new_x="LMARGIN", new_y="NEXT", align="C")
-        pdf.ln(4)
-        pdf.set_font("Cert", "", 10)
-        issued = order.get("issued") or datetime.now(timezone.utc).strftime("%d.%m.%Y")
-        rows = [
-            ("Номер лицензии", str(order.get("license_number", ""))),
-            ("Дата выдачи", issued),
-            ("Лицензиат", str(order.get("email") or "покупатель")),
-            ("Заказ", str(order["order_id"])),
-            ("Продукт", str(product.get("title", "Архив шрифтов Vetor"))),
-        ]
-        for label, value in rows:
-            pdf.set_font("Cert", "B", 10)
-            pdf.cell(45, 8, label + ":")
-            pdf.set_font("Cert", "", 10)
-            pdf.cell(0, 8, value, new_x="LMARGIN", new_y="NEXT")
-        pdf.ln(4)
-        pdf.set_font("Cert", "B", 11)
-        pdf.cell(0, 8, "Состав архива:", new_x="LMARGIN", new_y="NEXT")
-        pdf.set_font("Cert", "", 9.5)
-        for item in product.get("fonts", []):
-            family = item.get("family", "")
-            note = item.get("note", "")
-            pdf.multi_cell(0, 6, ("• %s — %s" % (family, note)).strip(), new_x="LMARGIN", new_y="NEXT")
-        pdf.ln(3)
-        pdf.set_font("Cert", "B", 11)
-        pdf.cell(0, 8, "Условия лицензии:", new_x="LMARGIN", new_y="NEXT")
-        pdf.set_font("Cert", "", 9.2)
-        terms = (
-            "1. Простая (неисключительная) бессрочная лицензия на использование шрифтов на территории всего мира "
-            "для личных и коммерческих дизайн-проектов лицензиата: графика, логотипы, полиграфия, упаковка, сайты, "
-            "приложения, видео, соцсети и мерч.\n"
-            "2. Установка и использование на рабочих устройствах лицензиата (до 5 устройств на одного лицензиата — "
-            "физическое лицо или одну компанию).\n"
-            "3. Разрешено преобразование текста в кривые и встраивание шрифтов в макеты, PDF, видео и веб-страницы "
-            "в объёме, необходимом для проекта.\n"
-            "4. Запрещены перепродажа, сдача в аренду, передача файлов шрифтов третьим лицам, публикация файлов "
-            "в открытом доступе, изменение названия шрифта и продажа изменённых версий как самостоятельного шрифта.\n"
-            "5. Авторские права и товарные знаки остаются у правообладателя. Лицензия не подлежит передаче без "
-            "письменного согласия правообладателя.\n"
-            "6. Шрифты предоставляются «как есть», без гарантии пригодности для конкретной задачи. "
-            "Ответственность правообладателя ограничена стоимостью лицензии."
-        )
-        pdf.multi_cell(0, 5.6, terms, new_x="LMARGIN", new_y="NEXT")
-        pdf.ln(3)
-        pdf.set_font("Cert", "", 9)
-        pdf.multi_cell(
-            0,
-            5.5,
-            "Лицензия действительна без дополнительного продления. Для расширенных прав свяжитесь с продавцом: "
-            "%s · %s. Проверка подлинности лицензии — по номеру %s."
-            % (SUPPORT_EMAIL, SUPPORT_TELEGRAM, order.get("license_number", "")),
-            new_x="LMARGIN",
-            new_y="NEXT",
-        )
-        return bytes(pdf.output())
-    except Exception:  # noqa: BLE001
-        return None
+def license_pdf(order, product, sample=False):
+    issued = order.get("issued") or datetime.now(timezone.utc).strftime("%d.%m.%Y")
+    return make_license(dict(order, issued=issued), product, DATA_DIR / "catalog" / product["version"],
+                        CERT_FONT, LICENSE_TERMS, SUPPORT_EMAIL, SUPPORT_TELEGRAM, sample=sample)
 
 
 def license_html(order, product):
@@ -474,25 +405,17 @@ def license_html(order, product):
         )
         for item in product.get("fonts", [])
     )
-    terms = [
-        "Простая (неисключительная) бессрочная лицензия на использование шрифтов на территории всего мира для личных и коммерческих дизайн-проектов лицензиата: графика, логотипы, вывески, полиграфия, упаковка, сайты, приложения, видео, социальные сети и мерч.",
-        "Разрешена установка и использование шрифтов на рабочих устройствах лицензиата (до 5 устройств на одного лицензиата — физическое лицо или одну компанию).",
-        "Разрешено преобразование текста в кривые и встраивание шрифтов в макеты, PDF, видео и веб-страницы в объёме, необходимом для проекта.",
-        "Запрещены перепродажа, сдача в аренду, передача файлов шрифтов третьим лицам, публикация файлов шрифтов в открытом доступе, изменение названия шрифта и продажа изменённых версий как самостоятельного шрифтового продукта.",
-        "Авторские права и товарные знаки остаются у правообладателя. Лицензия не подлежит передаче без письменного согласия правообладателя.",
-        "Шрифты предоставляются «как есть», без гарантии пригодности для конкретной задачи. Ответственность правообладателя ограничена стоимостью лицензии.",
-    ]
-    items = "".join("<li>%s</li>" % e(item) for item in terms)
+    items = "".join("<li>%s</li>" % e(item) for item in LICENSE_TERMS)
     return """<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><title>Лицензия %(number)s</title>
 <style>
-body{font-family:Georgia,"Times New Roman",serif;color:#1d1d22;background:#f4f1ea;margin:0;padding:40px}
-.sheet{max-width:760px;margin:0 auto;background:#fff;padding:44px 52px;border:1px solid #d9d2c4;box-shadow:0 12px 40px rgba(0,0,0,.08)}
-h1{font-size:24px;letter-spacing:-.02em;margin:0 0 4px} .sub{color:#777;font-size:13px;margin-bottom:26px}
-table{border-collapse:collapse;width:100%%;margin:0 0 22px;font-size:14px} td{padding:7px 0;border-bottom:1px solid #ece7dd;vertical-align:top}
-td:first-child{width:170px;color:#777} h2{font-size:16px;margin:22px 0 8px}
+body{font-family:Arial,sans-serif;color:#191726;background:#f2f0fa;margin:0;padding:40px}
+.sheet{max-width:760px;margin:0 auto;background:#fff;padding:44px 52px;border:1px solid #dad7e4;box-shadow:0 12px 40px rgba(0,0,0,.08)}
+td{overflow-wrap:anywhere} h1{color:#191726;font-size:24px;letter-spacing:-.02em;margin:0 0 4px} .sub{color:#777;font-size:13px;margin-bottom:26px}
+table{border-collapse:collapse;width:100%%;margin:0 0 22px;font-size:14px} td{padding:7px 0;border-bottom:1px solid #dad7e4;vertical-align:top}
+td:first-child{width:170px;color:#777} h2{color:#6041bf;font-size:16px;margin:22px 0 8px}
 ul{padding-left:20px;font-size:13.5px;line-height:1.55} ol{padding-left:20px;font-size:13.5px;line-height:1.55}
-.foot{margin-top:28px;padding-top:14px;border-top:1px solid #ece7dd;color:#777;font-size:12px;line-height:1.5}
+.foot{margin-top:28px;padding-top:14px;border-top:1px solid #dad7e4;color:#777;font-size:12px;line-height:1.5}
 @media print{body{background:#fff;padding:0}.sheet{border:0;box-shadow:none;padding:20px 0}}
 </style></head><body><div class="sheet">
 <h1>Лицензия на использование шрифтов</h1>
@@ -526,7 +449,7 @@ README_TEXT = """Архив шрифтов Vetor
 
 В архиве:
 - fonts/ — %s
-- LICENSE.pdf       — персональная лицензия с номером (если PDF доступен)
+- LICENSE.pdf       — персональная лицензия с номером и условиями использования
 - LICENSE.html      — та же лицензия для печати/сохранения в PDF
 - LICENSE.txt       — текст той же лицензии
 - fonts/WME/OFL-Noto-Sans.txt — уведомление об открытой лицензии для CJK-глифов WME Sans
@@ -553,9 +476,7 @@ def build_archive(order, product):
             archive.write(root / name, name)
         archive.writestr("LICENSE.txt", license_text(order, product))
         archive.writestr("LICENSE.html", license_html(order, product))
-        pdf = license_pdf(order, product)
-        if pdf:
-            archive.writestr("LICENSE.pdf", pdf)
+        archive.writestr("LICENSE.pdf", license_pdf(order, product))
         archive.writestr("README.txt", README_TEXT.format(families=", ".join(item["family"] for item in product["fonts"])))
     return buffer.getvalue()
 
@@ -746,6 +667,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    # Require working PDF generation before accepting payments.
+    license_pdf({"license_number": "TEST", "order_id": "TEST"}, PRODUCT, sample=True)
     print("fonts-shop listening on %s:%s" % (HOST, PORT), flush=True)
     server = ThreadingHTTPServer((HOST, PORT), Handler)
     threading.Thread(target=worker, daemon=True).start()

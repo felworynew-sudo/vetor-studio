@@ -802,8 +802,8 @@ function App() {
         ? `Авторские шрифты Vetor — купить кириллические шрифты${suffix}`
         : `Vetor typefaces — buy Cyrillic fonts${suffix}`;
       description = language === 'ru'
-        ? 'Авторские шрифты Vetor с поддержкой кириллицы — для заголовков, обложек и брендинга. Архив со шрифтами и персональной лицензией. Оплата через ЮKassa.'
-        : 'Vetor original Cyrillic typefaces for headlines, covers, and branding. Archive with fonts and a personal license. Pay online via YooKassa.';
+        ? 'Vetor Knight, Vetor Variable, LifeCopy и WME с кириллицей. Шрифты в TTF и WOFF2 для личных и коммерческих проектов с персональной лицензией в PDF.'
+        : 'Vetor Knight, Vetor Variable, LifeCopy and WME with Cyrillic support. TTF and WOFF2 fonts with a personalized PDF license for personal and commercial projects.';
     } else if (activeSection === 'about') {
       title = language === 'ru'
         ? `О студии — дизайнер Кирилл Шелудько, Краснодар${suffix}`

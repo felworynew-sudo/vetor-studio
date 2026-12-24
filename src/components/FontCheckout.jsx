@@ -111,7 +111,7 @@ function Order({ en, id, close }) {
         {paid ? <>
           <span className="font-order-badge is-paid">✓</span>
           <h2>{en ? 'Payment received. Thank you!' : 'Оплата получена — спасибо!'}</h2>
-          <p>{en ? 'Your archive includes license ' : 'В архиве ваша лицензия №'}{order.license_number}.</p>
+          <p>{en ? 'Your archive includes PDF license ' : 'В архиве ваша PDF-лицензия №'}{order.license_number}.</p>
           <div className="font-order-actions">
             <a className="cta-button primary font-order-download" rel="noreferrer" href={order.download_url}>{en ? 'Download licensed archive' : 'Скачать архив с лицензией'}</a>
             <span className="font-order-meta"><Price value={order.amount} /></span>
@@ -196,7 +196,7 @@ export default function FontCheckout({ language, product, reload, orderId, onClo
         <div>
           <p className="eyebrow">{en ? 'Buy online' : 'Покупка на сайте'}</p>
           <h2>{en ? 'Buy the font archive' : 'Купить архив шрифтов'}</h2>
-          <p>{en ? 'TTF, WOFF2 and a numbered license for personal and commercial projects, up to 5 devices.' : 'TTF, WOFF2 и номерная лицензия для личных и коммерческих проектов одного лицензиата, до 5 устройств.'}</p>
+          <p>{en ? 'TTF and WOFF2 files with a numbered PDF license for personal and commercial projects on up to 5 devices.' : 'Шрифты в TTF и WOFF2 с персональной PDF-лицензией для личных и коммерческих проектов. До 5 устройств на одного человека или компанию.'}</p>
         </div>
         <div className="font-buy-price"><Price value={product.price} /></div>
       </div>
