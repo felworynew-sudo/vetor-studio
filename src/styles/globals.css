@@ -5801,6 +5801,28 @@ select {
   object-fit: cover;
   opacity: 0.9;
 }
+.home-launcher-media img[src$="-3d.webp"] {
+  object-position: 80% 46%;
+}
+@media (min-width: 560px) and (max-width: 720px) {
+  .home-launcher-media img[src$="-3d.webp"] {
+    display: block;
+    max-width: 540px;
+    margin-left: auto;
+    mask-image: linear-gradient(90deg, transparent, black 24%);
+  }
+}
+@media (max-width: 470px), (min-width: 721px) and (max-width: 860px) {
+  .home-launcher-media img[src$="-3d.webp"] {
+    transform: translateY(-7%);
+    mask-image: linear-gradient(180deg, black 64%, transparent 98%);
+  }
+}
+@media (max-width: 360px) {
+  .home-launcher-media img[src$="-3d.webp"] {
+    transform: translateY(-12%);
+  }
+}
 .home-launcher-card::after {
   content: "";
   position: absolute;

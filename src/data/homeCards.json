@@ -4,7 +4,7 @@
     "section": "previews",
     "ruTitle": "Превью",
     "ruSubtitle": "Превью для YouTube и обложки",
-    "image": "/home/card-previews.jpg",
+    "image": "/home/home-previews-3d.webp",
     "accentColor": "#ff8a3d"
   },
   {
@@ -12,7 +12,7 @@
     "section": "gallery",
     "ruTitle": "Дизайн",
     "ruSubtitle": "Логотипы, визитки, фирменный стиль",
-    "image": "/home/card-design.jpg",
+    "image": "/home/home-design-3d.webp",
     "accentColor": "#75d0ff"
   },
   {
@@ -20,7 +20,7 @@
     "section": "fonts",
     "ruTitle": "Шрифты",
     "ruSubtitle": "Авторские шрифты Vetor",
-    "image": "/home/card-fonts.jpg",
+    "image": "/home/home-fonts-3d.webp",
     "accentColor": "#f5c84c"
   },
   {
@@ -28,7 +28,7 @@
     "section": "plugins",
     "ruTitle": "Coфт",
     "ruSubtitle": "микро-сервисы и IT проекты",
-    "image": "/home/card-plugins.jpg",
+    "image": "/home/home-plugins-3d.webp",
     "accentColor": "#9ae923"
   }
 ]
