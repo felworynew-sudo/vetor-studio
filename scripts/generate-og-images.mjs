@@ -20,6 +20,8 @@ const cards = [
   { file: 'design', title: 'Дизайн и брендинг' },
   { file: 'fonts', title: 'Авторские шрифты' },
   { file: 'price', title: 'Прайс без созвонов' },
+  { file: 'software', title: 'Софт Vetor' },
+  { file: 'software-en', title: 'Vetor software' },
   { file: 'plugins', title: 'Resto — реставрация фото' },
   { file: 'blog', title: 'Блог о дизайне' },
   { file: 'tools', title: 'Верстак — инструменты' },

@@ -265,10 +265,10 @@ const SECTION_META = {
       heading: 'Цены студии Vetor',
     },
     '/plugins': {
-      title: 'Плагины Vetor — инструменты для графических редакторов',
-      description: 'Плагины Vetor: инструменты, которые ускоряют рутину в графических редакторах. Сейчас доступен Resto — реставрация фото и макеты для памятников.',
-      image: '/og/plugins.png',
-      heading: 'Плагины Vetor',
+      title: 'Софт Vetor — приложения и плагины',
+      description: 'Программы и плагины Vetor для реставрации фото, шифрования, поиска организаций и перевода текста с экрана.',
+      image: '/og/software.png',
+      heading: 'Софт Vetor',
     },
     '/plugins/resto': {
       title: 'Resto — реставрация старых фото и макеты для памятников — Vetor Studio',
@@ -333,10 +333,10 @@ const SECTION_META = {
       heading: 'Vetor studio pricing',
     },
     '/plugins': {
-      title: 'Vetor plugins — tools for graphics editors',
-      description: 'Vetor plugins: tools that speed up routine work in graphics editors. Resto is available now — photo restoration and monument layouts.',
-      image: '/og/plugins.png',
-      heading: 'Vetor plugins',
+      title: 'Vetor software — apps and plugins',
+      description: 'Vetor apps and plugins for photo restoration, encryption, business search and on-screen translation.',
+      image: '/og/software.png',
+      heading: 'Vetor software',
     },
     '/plugins/resto': {
       title: 'Resto — old photo restoration and monument layouts — Vetor Studio',
@@ -754,6 +754,17 @@ async function main() {
         '<li><a href="' + withLang('/work/' + encodeURIComponent(row.id)) + '">' +
         escText([row[lang + 'Title'] || row.ruTitle, isCovers ? row.artistName : row.channelName].filter(Boolean).join(' · ')) +
         '</a></li>').join('') + '</ul>';
+    }
+    if (logicalPath === '/plugins') {
+      extraHtml = '<ul>' + asArray(siteConfig.softwareCards).map(card => {
+        const name = escText(card[lang + 'Title'] || card.ruTitle);
+        const info = escText(card[lang + 'Subtitle'] || card.ruSubtitle || '');
+        const pending = card.linkType === 'github' && !card.externalUrl?.trim();
+        const label = card.slug === 'resto'
+          ? '<a href="' + withLang('/plugins/resto') + '">' + name + '</a>' : name;
+        return '<li><strong>' + label + '</strong> — ' + info +
+          (pending ? t(lang, ' Ссылка на GitHub появится позже.', ' GitHub link coming soon.') : '') + '</li>';
+      }).join('') + '</ul>';
     }
     const currentTool = logicalPath.startsWith('/tools/') && tools.find(x => '/tools/' + x.slug === logicalPath);
     if (currentTool) {

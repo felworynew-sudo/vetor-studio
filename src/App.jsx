@@ -223,6 +223,33 @@ function loadHomeCards() {
   return cards;
 }
 
+// Restore pre-illustration drafts without discarding local artwork, links or extra cards.
+const softwareDraftKey = 'portfolio-software-cards-v2';
+function loadSoftwareCards() {
+  const saved = loadEditableData(softwareDraftKey, null);
+  if (Array.isArray(saved)) return saved;
+  const defaults = initialSiteConfig.softwareCards;
+  const legacy = loadEditableData('portfolio-software-cards', defaults);
+  if (legacy === defaults) return defaults;
+  const result = legacy.map(card => {
+    const current = defaults.find(row => row.slug === card.slug);
+    if (!current) return card;
+    const merged = { ...current, ...card };
+    if (card.image === '/plugins/krypto.webp' || card.image === '/plugins/org-finder.webp') {
+      merged.image = current.image;
+    }
+    if (card.externalUrl !== current.externalUrl) {
+      merged.isDownload = card.isDownload;
+      merged.ruLinkLabel = card.ruLinkLabel;
+      merged.enLinkLabel = card.enLinkLabel;
+    }
+    return merged;
+  });
+  const translator = defaults.find(card => card.slug === 'screen-translator');
+  if (translator && !result.some(card => card.slug === translator.slug)) result.push(translator);
+  return result;
+}
+
 function saveEditableData(storageKey, value) {
   if (typeof window !== 'undefined') {
     try {
@@ -443,9 +470,7 @@ function App() {
     normalizeGalleryCollection(loadEditableData('portfolio-gallery-json', initialGalleryItems)),
   );
   const [homeCards, setHomeCards] = useState(loadHomeCards);
-  const [softwareCards, setSoftwareCards] = useState(() =>
-    loadEditableData('portfolio-software-cards', initialSiteConfig.softwareCards || []),
-  );
+  const [softwareCards, setSoftwareCards] = useState(loadSoftwareCards);
   const [fonts, setFonts] = useState(() => loadEditableData('portfolio-fonts-json', initialFonts));
   const [priceCategories, setPriceCategories] = useState(() => loadEditableData('portfolio-price-categories', initialPriceCategories));
   const [activePriceCategory, setActivePriceCategory] = useState(null);
@@ -865,8 +890,8 @@ function App() {
     } else if (activeSection === 'plugins') {
       title = language === 'ru' ? `Софт Vetor${suffix}` : `Vetor software${suffix}`;
       description = language === 'ru'
-        ? 'Софт Vetor: плагины для редакторов и отдельные программы — реставрация фото (Resto), криптография (Krypto), поиск лидов (Org-Finder).'
-        : 'Vetor software: editor plugins and standalone apps — photo restoration (Resto), cryptography (Krypto), lead finding (Org-Finder).';
+        ? 'Программы и плагины Vetor для реставрации фото, шифрования, поиска организаций и перевода текста с экрана.'
+        : 'Vetor apps and plugins for photo restoration, encryption, business search and on-screen translation.';
     } else if (activeSection === 'price' || isPriceOpen) {
       title = language === 'ru' ? `Цены на превью, логотипы, обложки и оформление${suffix}` : `Pricing: thumbnails, logos, covers & branding${suffix}`;
       description = language === 'ru'
@@ -1322,7 +1347,7 @@ function App() {
         { key: 'enSubtitle', label: 'Описание (EN)', type: 'textarea' },
         { key: 'ruBadge', label: 'Плашка (RU)', type: 'text', hint: 'напр. «Плагин для Photoshop»' },
         { key: 'enBadge', label: 'Плашка (EN)', type: 'text' },
-        { key: 'externalUrl', label: 'Ссылка (GitHub / скачать)', type: 'text', hint: 'пусто → внутренняя страница /plugins/<slug>' },
+        { key: 'externalUrl', label: 'Ссылка (GitHub / скачать)', type: 'text', hint: value.linkType === 'github' ? 'Пока ссылка пуста, карточка показывается как анонс. Вставьте адрес репозитория GitHub, чтобы открыть переход.' : 'пусто → внутренняя страница /plugins/<slug>' },
         { key: 'isDownload', label: 'Кнопка «Скачать» (прямая загрузка, иконка загрузки вместо GitHub)', type: 'boolean' },
         { key: 'ruLinkLabel', label: 'Подпись кнопки (RU)', type: 'text', hint: 'пусто → «Скачать» или «GitHub» автоматически' },
         { key: 'enLinkLabel', label: 'Подпись кнопки (EN)', type: 'text', hint: 'пусто → «Download» / «GitHub»' },
@@ -1331,7 +1356,7 @@ function App() {
       onSave: (next) => {
         setSoftwareCards((current) => {
           const updated = upsertById(current, next, 'slug');
-          saveEditableData('portfolio-software-cards', updated);
+          saveEditableData(softwareDraftKey, updated);
           return updated;
         });
       },
@@ -1342,7 +1367,7 @@ function App() {
     if (!window.confirm(`Удалить карточку "${card.ruTitle || card.slug}"?`)) return;
     setSoftwareCards((current) => {
       const updated = current.filter((c) => c.slug !== card.slug);
-      saveEditableData('portfolio-software-cards', updated);
+      saveEditableData(softwareDraftKey, updated);
       return updated;
     });
   }
